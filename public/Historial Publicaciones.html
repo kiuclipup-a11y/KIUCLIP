@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial Pub — KIU CLIP</title>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-screen overflow-hidden">
+  <main class="h-screen overflow-hidden p-page-margin flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+    <!-- VISTA: HISTORIAL PUBLICACIONES -->
+    <div id="view-historial-publicaciones" class="app-view flex flex-col gap-gutter-lg flex-1 min-h-0">
+
+      <header class="flex items-center justify-between gap-gutter-md flex-shrink-0">
+        <div>
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface">Historial de publicaciones</h2>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Todas las publicaciones guardadas y su estado actual</p>
+        </div>
+        <button id="pub-history-clear" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded border border-light-error/60 dark:border-dark-error/60 text-light-error dark:text-dark-error hover:bg-light-error/10 dark:hover:bg-dark-error/10 transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-sm" aria-hidden="true">delete_sweep</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">Limpiar historial</span>
+        </button>
+      </header>
+
+      <div class="flex-1 min-h-0 overflow-y-auto">
+        <div class="rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/75 dark:bg-dark-surface-container-low/75 backdrop-blur-md p-gutter-lg">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Título</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Carpeta</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Destinos</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cuándo</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Estado</th>
+                  <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="pub-history-tbody"></tbody>
+            </table>
+          </div>
+          <div id="pub-history-empty" class="hidden mt-gutter-lg flex flex-col items-center justify-center gap-gutter-sm py-gutter-xl">
+            <span class="material-symbols-outlined text-display-lg text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">history</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sin publicaciones registradas</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</body>
+</html>

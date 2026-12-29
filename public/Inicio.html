@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KIU CLIP</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#5300B7',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#6D28D9',
+        'light-on-primary-container': '#DAC5FF',
+        'light-secondary': '#712AE2',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#8A4CFC',
+        'light-on-secondary-container': '#FFFBFF',
+        'light-tertiary': '#5312AE',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#6B36C6',
+        'light-on-tertiary-container': '#DAC6FF',
+        'light-error': '#BF0715',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000B',
+        'light-background': '#F8F9FF',
+        'light-on-background': '#0B1C30',
+        'light-surface': '#F8F9FF',
+        'light-surface-dim': '#CBDBF5',
+        'light-surface-bright': '#F8F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFF4FF',
+        'light-surface-container': '#E5EEFF',
+        'light-surface-container-high': '#DCE9FF',
+        'light-surface-container-highest': '#D3E4FE',
+        'light-on-surface': '#0B1C30',
+        'light-surface-variant': '#E9DFF4',
+        'light-on-surface-variant': '#4A4455',
+        'light-outline': '#7B7486',
+        'light-outline-variant': '#CCC3D7',
+        'light-inverse-surface': '#213145',
+        'light-inverse-on-surface': '#EAF1FF',
+        'light-inverse-primary': '#D3BBFF',
+        'light-warning': '#904D00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FFDCC3',
+        'light-on-warning-container': '#2F1500',
+        'light-success': '#006E2D',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#7FFC97',
+        'light-on-success-container': '#002109',
+        'light-live': '#BE0037',
+        'light-on-live': '#FFFFFF',
+        'light-live-container': '#FFDADA',
+        'light-on-live-container': '#40000C',
+        'dark-primary': '#D3BBFF',
+        'dark-on-primary': '#3F008D',
+        'dark-primary-container': '#6D28D9',
+        'dark-on-primary-container': '#DAC5FF',
+        'dark-secondary': '#D2BBFF',
+        'dark-on-secondary': '#3F008E',
+        'dark-secondary-container': '#6001D1',
+        'dark-on-secondary-container': '#C9AEFF',
+        'dark-tertiary': '#D3BBFF',
+        'dark-on-tertiary': '#3F008D',
+        'dark-tertiary-container': '#6B36C6',
+        'dark-on-tertiary-container': '#DAC6FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000B',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#031427',
+        'dark-on-background': '#D3E4FE',
+        'dark-surface': '#031427',
+        'dark-surface-dim': '#031427',
+        'dark-surface-bright': '#2A3A4F',
+        'dark-surface-container-lowest': '#000F21',
+        'dark-surface-container-low': '#0B1C30',
+        'dark-surface-container': '#102034',
+        'dark-surface-container-high': '#1B2B3F',
+        'dark-surface-container-highest': '#26364A',
+        'dark-on-surface': '#D3E4FE',
+        'dark-surface-variant': '#4A4455',
+        'dark-on-surface-variant': '#CCC3D7',
+        'dark-outline': '#958DA1',
+        'dark-outline-variant': '#4A4455',
+        'dark-inverse-surface': '#D3E4FE',
+        'dark-inverse-on-surface': '#213145',
+        'dark-inverse-primary': '#7331DF',
+        'dark-warning': '#FFB77D',
+        'dark-on-warning': '#4D2600',
+        'dark-warning-container': '#6E3900',
+        'dark-on-warning-container': '#FFDCC3',
+        'dark-success': '#62DF7D',
+        'dark-on-success': '#003914',
+        'dark-success-container': '#005320',
+        'dark-on-success-container': '#7FFC97',
+        'dark-live': '#FFB3B6',
+        'dark-on-live': '#68001A',
+        'dark-live-container': '#920028',
+        'dark-on-live-container': '#FFDADA',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Text"', 'sans-serif'],
+        'headline': ['"Red Hat Text"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '140ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Text:wght@500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .kiu-step-ring { animation: kiu-step-rotate 1.1s linear infinite; }
+    @keyframes kiu-step-rotate { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased min-h-screen">
+  <main class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-page-margin flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+        <!-- VISTA 1: INICIO / CENTRO DE CAPTURA (estructura principal) -->
+        <div id="view-inicio" class="app-view flex flex-col gap-gutter-lg">
+          <!-- Cabecera de sección -->
+          
+
+          <!-- Grid principal 2 columnas -->
+          <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+            <!-- Columna izquierda: Tarjeta Centro de Captura -->
+            <form id="form-centro-captura" class="lg:col-span-7 rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/75 dark:bg-dark-surface-container-low/75 backdrop-blur-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-md">
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Centro de Captura</h2>
+                <div class="flex items-center gap-gutter-lg shrink-0" aria-label="Plataformas compatibles"><span title="YouTube" class="inline-flex w-6 h-6"><svg viewBox="0 0 24 24" fill="#FF0000" role="img" aria-label="YouTube"><title>YouTube</title><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></span><span title="Facebook" class="inline-flex w-6 h-6"><svg viewBox="0 0 24 24" fill="#1877F2" role="img" aria-label="Facebook"><title>Facebook</title><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></span><span title="Kick" class="inline-flex w-6 h-6"><svg viewBox="0 0 24 24" fill="#00B140" role="img" aria-label="Kick"><title>Kick</title><path d="M1.333 0h8v5.333H12V2.667h2.667V0h8v8H20v2.667h-2.667v2.666H20V16h2.667v8h-8v-2.667H12v-2.666H9.333V24h-8Z"/></svg></span><span title="Twitch" class="inline-flex w-6 h-6"><svg viewBox="0 0 24 24" fill="#9146FF" role="img" aria-label="Twitch"><title>Twitch</title><path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z"/></svg></span></div>
+              </div>
+                <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Pega el enlace público de un directo de YouTube, Facebook, Kick o Twitch.</p>
+<!-- Inputs Nombre y Enlace -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <input id="input-source-name" type="text" aria-label="Nombre de fuente" placeholder="Nombre de fuente" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-lowest/80 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant text-body-md focus:border-light-primary dark:focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                  <input id="input-source-url" type="text" aria-label="Pegar Enlace" placeholder="Pega el enlace del directo de YouTube, Facebook, Kick o Twitch" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-lowest/80 text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant text-body-md focus:border-light-primary dark:focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                </div>
+                <p id="source-form-error" hidden class="text-body-sm text-light-error dark:text-dark-error"></p>
+
+                <!-- 3 parámetros numéricos -->
+                <div class="grid grid-cols-3 gap-gutter-md">
+                  <label class="flex flex-col gap-gutter-xs">
+                    <input id="input-clip-count" type="number" min="1" max="50" value="2" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-lowest/80 text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Cantidad de Clip</span>
+                  </label>
+
+                  <label class="flex flex-col gap-gutter-xs">
+                    <input id="input-min-duration" type="number" min="1" max="300" value="5" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-lowest/80 text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Duración Mínima</span>
+                  </label>
+
+                  <label class="flex flex-col gap-gutter-xs">
+                    <input id="input-max-duration" type="number" min="5" max="600" value="60" class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-lowest/80 text-light-on-surface dark:text-dark-on-surface font-mono text-mono-md tabular-nums focus:border-light-primary dark:focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Duración Máxima</span>
+                  </label>
+                </div>
+
+                <!-- Calidad -->
+                <div class="flex items-center gap-gutter-md">
+                  <select id="input-quality" aria-label="Calidad de captura" class="w-56 px-gutter-md py-gutter-sm rounded border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-lowest/80 dark:bg-dark-surface-container-lowest/80 text-light-on-surface dark:text-dark-on-surface font-title text-title-sm focus:border-light-primary dark:focus:border-dark-primary focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary">
+                    <option value="Captura 720/480" selected>Captura 720/480</option>
+                    <option value="Captura 1080p">Captura 1080p</option>
+                    <option value="Captura 480p">Captura 480p</option>
+                  </select>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Calidad</span>
+                </div>
+              </div>
+
+              <!-- Pie de tarjeta: Configurar mi marca + Conectar fuente -->
+              <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm">
+                <button type="button" data-view="mi-marca" class="nav-jump text-left font-title text-title-sm text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary transition-colors duration-state-change">
+                  Configurar mi marca
+                </button>
+
+                <button id="btn-conectar-fuente" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 transition-opacity duration-state-change">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">add_circle</span>
+                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Conectar fuente</span>
+                </button>
+              </div>
+            </form>
+
+            <!-- Columna derecha: Estado de las producciones + Revisar clips -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg justify-between">
+              <!-- Estado de las producciones -->
+              <section class="rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/75 dark:bg-dark-surface-container-low/75 backdrop-blur-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+                <div>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Estado de las producciones</h2>
+                  <p id="production-status-text" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mt-gutter-xs">Sin producciones activas</p>
+                </div>
+
+                <!-- Stepper 1 (Captura) - 2 (Edición) - 3 (Entrega) -->
+                <div class="flex items-start justify-between gap-gutter-xs py-gutter-sm" aria-label="Progreso de producción">
+                  <div class="mt-5 flex-1 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant overflow-hidden">
+                    <span id="line-0-1" class="block h-full w-0 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-1000 ease-linear"></span>
+                  </div>
+
+                  <div class="flex flex-col items-center gap-gutter-xs shrink-0">
+                    <div class="relative w-10 h-10 flex items-center justify-center">
+                      <span id="step-1" class="w-10 h-10 rounded-full border-2 border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center font-headline text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-surface-enter">1</span>
+                      <span id="spin-1" hidden class="absolute inset-0 rounded-full border-4 border-transparent border-t-light-primary border-r-light-primary dark:border-t-dark-primary dark:border-r-dark-primary kiu-step-ring pointer-events-none"></span>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Captura</span>
+                  </div>
+
+                  <div class="mt-5 flex-1 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant overflow-hidden">
+                    <span id="line-1-2" class="block h-full w-0 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-1000 ease-linear"></span>
+                  </div>
+
+                  <div class="flex flex-col items-center gap-gutter-xs shrink-0">
+                    <div class="relative w-10 h-10 flex items-center justify-center">
+                      <span id="step-2" class="w-10 h-10 rounded-full border-2 border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center font-headline text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-surface-enter">2</span>
+                      <span id="spin-2" hidden class="absolute inset-0 rounded-full border-4 border-transparent border-t-light-primary border-r-light-primary dark:border-t-dark-primary dark:border-r-dark-primary kiu-step-ring pointer-events-none"></span>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Edición</span>
+                  </div>
+
+                  <div class="mt-5 flex-1 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant overflow-hidden">
+                    <span id="line-2-3" class="block h-full w-0 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-1000 ease-linear"></span>
+                  </div>
+
+                  <div class="flex flex-col items-center gap-gutter-xs shrink-0">
+                    <div class="relative w-10 h-10 flex items-center justify-center">
+                      <span id="step-3" class="w-10 h-10 rounded-full border-2 border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container dark:bg-dark-surface-container flex items-center justify-center font-headline text-headline-md text-light-on-surface-variant dark:text-dark-on-surface-variant transition-colors duration-surface-enter">3</span>
+                      <span id="spin-3" hidden class="absolute inset-0 rounded-full border-4 border-transparent border-t-light-primary border-r-light-primary dark:border-t-dark-primary dark:border-r-dark-primary kiu-step-ring pointer-events-none"></span>
+                    </div>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Entrega</span>
+                  </div>
+
+                  <div class="mt-5 flex-1 h-1 rounded-full bg-light-outline-variant dark:bg-dark-outline-variant overflow-hidden">
+                    <span id="line-3-4" class="block h-full w-0 rounded-full bg-light-primary dark:bg-dark-primary transition-all duration-1000 ease-linear"></span>
+                  </div>
+                </div>
+
+              </section>
+
+              <!-- Revisar clips -->
+              <section class="rounded-lg border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/75 dark:bg-dark-surface-container-low/75 backdrop-blur-md p-gutter-lg flex flex-col gap-gutter-md">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Revisar clips</h2>
+                  <button type="button" data-view="clips" class="nav-jump font-label text-label-lg text-light-primary dark:text-dark-primary hover:underline">
+                    Ver Clip
+                  </button>
+                </div>
+
+                <p id="revisar-clips-empty" data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Los clips generados aparecerán aquí durante la producción y quedarán disponibles al completar la entrega.</p>
+                <div id="revisar-clips-grid" hidden class="grid grid-cols-2 gap-gutter-md"></div>
+              </section>
+            </div>
+          </section>
+
+          <!-- Estado de las fuentes (ancho completo) -->
+          <section class="flex flex-col gap-gutter-sm">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Estado de las fuentes</h2>
+
+            <div data-component-id="table-standard" data-component-type="table" data-component-variant="standard" class="w-full overflow-x-auto rounded-md border border-light-outline-variant/60 dark:border-dark-outline-variant/60 bg-light-surface-container-low/75 dark:bg-dark-surface-container-low/75 backdrop-blur-md">
+              <table class="w-full text-left border-collapse">
+                <thead class="bg-light-surface-container/75 dark:bg-dark-surface-container/75 border-b border-light-outline-variant/60 dark:border-dark-outline-variant/60">
+                  <tr>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Nombre</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Tipo</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Conexión</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Captura</span></th>
+                    <th scope="col" class="px-gutter-md py-gutter-sm text-light-on-surface-variant dark:text-dark-on-surface-variant text-right"><span data-design-text-token="label-sm" class="font-label text-label-sm uppercase">Acciones</span></th>
+                  </tr>
+                </thead>
+                <tbody id="fuentes-tbody">
+                  <tr>
+                    <td colspan="5" class="px-gutter-md py-gutter-xl text-center">
+                      <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Sin fuentes conectadas</span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </main>
+</body>
+</html>
