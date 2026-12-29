@@ -262,6 +262,15 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        <footer className="mt-20 pt-8 border-t border-purple-900/15 dark:border-white/15 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-purple-900/70 dark:text-purple-100/70">
+          <a href="/privacy" className="hover:underline">Política de Privacidad</a>
+          <a href="/terms" className="hover:underline">Condiciones del Servicio</a>
+          <a href="/data-deletion" className="hover:underline">Eliminación de datos</a>
+          <a href="/devoluciones" className="hover:underline">Devoluciones y Reembolsos</a>
+          <a href="/legal" className="hover:underline">Contrato Legal</a>
+          <a href="mailto:kiuclip@outlook.com" className="hover:underline">kiuclip@outlook.com</a>
+        </footer>
       </section>
     </main>
   );

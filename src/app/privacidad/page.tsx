@@ -18,7 +18,11 @@ export default function PrivacidadPage() {
           <h2 className="text-lg font-semibold mt-4">1. Responsable del tratamiento</h2>
           <p className="text-sm">
             El responsable del tratamiento de tus datos es el operador de la plataforma KIU CLIP. Puedes contactar
-            a través de los canales de soporte de la aplicación.
+            en{" "}
+            <a href="mailto:kiuclip@outlook.com" className="text-purple-600 underline">
+              kiuclip@outlook.com
+            </a>{" "}
+            o a través de los canales de soporte de la aplicación.
           </p>
         </section>
 
@@ -88,7 +92,16 @@ export default function PrivacidadPage() {
             <li>Limitación u oposición al tratamiento.</li>
           </ul>
           <p className="text-sm">
-            Envía tu solicitud al correo de soporte de la plataforma. Responderemos en un plazo razonable.
+            Envía tu solicitud a{" "}
+            <a href="mailto:kiuclip@outlook.com" className="text-purple-600 underline">
+              kiuclip@outlook.com
+            </a>
+            . Responderemos en un plazo máximo de 30 días. Para instrucciones paso a paso sobre cómo eliminar tus
+            datos (incluidos los vinculados con Facebook o Instagram), visita{" "}
+            <a href="/data-deletion" className="text-purple-600 underline">
+              Eliminación de datos de usuario
+            </a>
+            .
           </p>
         </section>
 

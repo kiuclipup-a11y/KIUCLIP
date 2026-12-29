@@ -264,8 +264,16 @@ export default function LegalPage() {
         <section className="space-y-4">
           <h2 className="text-lg font-bold border-b border-gray-100 pb-1">17. Contacto y Soporte</h2>
           <p className="text-sm leading-relaxed text-gray-700">
-            Para dudas, solicitudes de privacidad, cancelaciones o reembolsos, contacta al soporte de KIU CLIP a través
-            de los canales disponibles en la aplicación.
+            Para dudas, solicitudes de privacidad, eliminación de datos, cancelaciones o reembolsos, contacta al
+            soporte de KIU CLIP en{" "}
+            <a href="mailto:kiuclip@outlook.com" className="text-purple-600 underline">
+              kiuclip@outlook.com
+            </a>{" "}
+            o revisa las instrucciones en{" "}
+            <a href="/data-deletion" className="text-purple-600 underline">
+              /data-deletion
+            </a>
+            .
           </p>
         </section>
 

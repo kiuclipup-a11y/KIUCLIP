@@ -93,6 +93,25 @@ export default function TerminosPage() {
           </p>
         </section>
 
+        <section>
+          <h2 className="text-lg font-semibold mt-4">9. Contacto</h2>
+          <p className="text-sm">
+            Para consultas sobre estos términos o soporte, escríbenos a{" "}
+            <a href="mailto:kiuclip@outlook.com" className="text-purple-600 underline">
+              kiuclip@outlook.com
+            </a>
+            . Consulta también nuestra{" "}
+            <a href="/privacy" className="text-purple-600 underline">
+              Política de Privacidad
+            </a>{" "}
+            y las instrucciones de{" "}
+            <a href="/data-deletion" className="text-purple-600 underline">
+              Eliminación de datos de usuario
+            </a>
+            .
+          </p>
+        </section>
+
         <p className="text-xs text-gray-500 mt-8">
           Última actualización: diciembre 2026
         </p>
