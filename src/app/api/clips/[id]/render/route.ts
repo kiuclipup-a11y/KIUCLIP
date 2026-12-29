@@ -9,7 +9,7 @@ import { execFile } from "child_process";
 import { promisify } from "util";
 import { fetchSafe, isSafeUrl } from "@/lib/url-safety";
 
-export const maxDuration = 900;
+export const maxDuration = 300;
 
 const execFileAsync = promisify(execFile);
 

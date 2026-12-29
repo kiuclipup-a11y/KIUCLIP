@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { getEntitlementForUser } from "@/lib/account";
 import { processPublicationById } from "@/lib/publication-processor";
 
-export const maxDuration = 900;
+export const maxDuration = 300;
 
 export const PUBLICATION_PLATFORMS = [
   "YouTube Shorts",
