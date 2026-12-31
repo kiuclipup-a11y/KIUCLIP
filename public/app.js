@@ -5473,8 +5473,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           const src = connectedSources.find(function (s) { return s.name === namePref; }) || connectedSources[connectedSources.length - 1];
           if (!src) {
             if (prodStatusText) prodStatusText.textContent = 'Conecta una fuente primero en Inicio';
-            switchView('inicio');
-            window.scrollTo(0, 0);
+            showBrandMessage(brandSaveStatus, 'Conecta una fuente primero en Inicio', true);
             return;
           }
 
