@@ -345,17 +345,51 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         });
       }
 
+      function setSharedQuality(quality) {
+        const q = quality || 'Captura 720/480';
+        if (liveOutputQuality) liveOutputQuality.value = q;
+        const inputQualityEl = document.getElementById('input-quality');
+        if (inputQualityEl) inputQualityEl.value = q;
+      }
+
+      async function applyQualityChange(newQuality) {
+        const slot = playerSlots[selectedPlayerIdx] || playerSlots[0];
+        if (!slot) return;
+        const prevQuality = slot.quality;
+        const srcObj = connectedSources.find(function (s) { return s.id === slot.sourceId; });
+        slot.quality = newQuality;
+        if (srcObj) srcObj.quality = newQuality;
+        setSharedQuality(newQuality);
+        refreshSlotMedia(selectedPlayerIdx);
+        syncControlsToSelectedSlot();
+        if (!srcObj) return;
+        try {
+          const res = await fetch('/api/sources/' + encodeURIComponent(srcObj.id), {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
+            body: JSON.stringify({ quality: newQuality })
+          });
+          if (!res.ok) throw new Error('No se pudo guardar la calidad');
+          renderSourcesTable();
+        } catch {
+          slot.quality = prevQuality;
+          srcObj.quality = prevQuality;
+          setSharedQuality(prevQuality);
+          refreshSlotMedia(selectedPlayerIdx);
+          syncControlsToSelectedSlot();
+        }
+      }
+
       function syncControlsToSelectedSlot() {
         const slot = playerSlots[selectedPlayerIdx] || playerSlots[0];
         if (liveSourceSelect) {
           liveSourceSelect.value = slot.sourceId || '';
         }
-        if (liveOutputQuality) {
-          const srcObj = connectedSources.find(function (s) { return s.id === slot.sourceId; });
-          const effectiveQuality = (srcObj && srcObj.quality) || slot.quality || 'Captura 720/480';
-          slot.quality = effectiveQuality;
-          liveOutputQuality.value = effectiveQuality;
-        }
+        const srcObj = connectedSources.find(function (s) { return s.id === slot.sourceId; });
+        const inputQualityEl = document.getElementById('input-quality');
+        const effectiveQuality = (srcObj && srcObj.quality) || slot.quality || (inputQualityEl && inputQualityEl.value) || 'Captura 720/480';
+        slot.quality = effectiveQuality;
+        setSharedQuality(effectiveQuality);
         if (liveStatusBadge) {
           liveStatusBadge.classList.remove(
             'bg-light-primary', 'dark:bg-dark-primary', 'text-light-on-primary', 'dark:text-dark-on-primary',
@@ -777,34 +811,14 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       }
 
       if (liveOutputQuality) {
-        liveOutputQuality.addEventListener('change', async function () {
-          const slot = playerSlots[selectedPlayerIdx];
-          if (!slot) return;
-          const prevQuality = slot.quality;
-          const newQuality = liveOutputQuality.value;
-          slot.quality = newQuality;
-          const srcObj = connectedSources.find(function (s) { return s.id === slot.sourceId; });
-          if (srcObj) srcObj.quality = newQuality;
-          const inputQualityEl = document.getElementById('input-quality');
-          if (inputQualityEl && srcObj) inputQualityEl.value = newQuality;
-          refreshSlotMedia(selectedPlayerIdx);
-          syncControlsToSelectedSlot();
-          if (!srcObj) return;
-          try {
-            const res = await fetch('/api/sources/' + encodeURIComponent(srcObj.id), {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
-              body: JSON.stringify({ quality: newQuality })
-            });
-            if (!res.ok) throw new Error('No se pudo guardar la calidad');
-            renderSourcesTable();
-          } catch {
-            slot.quality = prevQuality;
-            srcObj.quality = prevQuality;
-            if (inputQualityEl) inputQualityEl.value = prevQuality;
-            refreshSlotMedia(selectedPlayerIdx);
-            syncControlsToSelectedSlot();
-          }
+        liveOutputQuality.addEventListener('change', function () {
+          applyQualityChange(liveOutputQuality.value);
+        });
+      }
+      const inicioQualityEl = document.getElementById('input-quality');
+      if (inicioQualityEl) {
+        inicioQualityEl.addEventListener('change', function () {
+          applyQualityChange(inicioQualityEl.value);
         });
       }
 
