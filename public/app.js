@@ -5306,6 +5306,12 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         }
         logoIdsByOverlay[0] = s.activeLogoId || null;
         logoIdsByOverlay[1] = s.activeLogo2Id || null;
+        // Si borraron un logo directamente en la base de datos, limpiar referencias huérfanas.
+        for (let slot = 0; slot < 2; slot += 1) {
+          if (logoIdsByOverlay[slot] && !brandLogos.some(function (l) { return l.id === logoIdsByOverlay[slot]; })) {
+            logoIdsByOverlay[slot] = null;
+          }
+        }
         // Restaurar posición del logo principal (slot 0)
         if (s.logoX != null) logoDragStates[0].x = Number(s.logoX);
         if (s.logoY != null) logoDragStates[0].y = Number(s.logoY);
@@ -5373,6 +5379,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           }
         }
         activeLogoId = logoIdsByOverlay[activeLogoSlot] || null;
+        if (btnRemoveBrandLogo) btnRemoveBrandLogo.disabled = !activeLogoId;
         renderBrandGallery();
         if (s.activeFrameId) {
           const frame = frameItems.find(function (f) { return f.id === s.activeFrameId; });

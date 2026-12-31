@@ -22,7 +22,11 @@ export async function DELETE(
     .eq("user_id", user.id)
     .maybeSingle();
   if (!logo) {
-    return NextResponse.json({ error: "Logo no encontrado" }, { status: 404 });
+    // El registro ya fue borrado (por ejemplo, desde Supabase): limpiar el archivo
+    // y responder OK para que la interfaz pueda quitar la marca sin quedarse atascada.
+    const admin = createSupabaseAdminClient();
+    await admin.storage.from("branding").remove([`${user.id}/${id}.png`]);
+    return NextResponse.json({ ok: true, alreadyDeleted: true });
   }
 
   const { error } = await supabase
