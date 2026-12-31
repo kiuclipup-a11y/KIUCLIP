@@ -807,7 +807,8 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           if (!slot || !slot.sourceId || slot.state === 'finished' || slot.state === 'idle') return;
           btnLivePause.disabled = true;
           try {
-            await setRemoteSourceStatus(slot.sourceId, 'paused').catch(function () { return false; });
+            // Pausar solo detiene la vista previa: el estado de la fuente en la BD
+            // no admite 'paused' y la fuente debe quedar conectada para reanudar.
             slot.state = 'paused';
             refreshSlotMedia(selectedPlayerIdx);
             syncControlsToSelectedSlot();
