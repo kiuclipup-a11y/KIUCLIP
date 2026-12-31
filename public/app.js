@@ -290,7 +290,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       let selectedPlayerIdx = 0;
       let liveAudioTimer = null;
       const playerSlots = Array.from({ length: 6 }, function () {
-        return { state: 'idle', sourceId: '', lastSourceId: '', quality: '1080p Full HD', muted: false, volume: 80, sessionId: null };
+        return { state: 'idle', sourceId: '', lastSourceId: '', quality: 'Captura 720/480', muted: false, volume: 80, sessionId: null };
       });
       let activeSessionsList = [];
 
@@ -351,7 +351,10 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           liveSourceSelect.value = slot.sourceId || '';
         }
         if (liveOutputQuality) {
-          liveOutputQuality.value = slot.quality || '1080p Full HD';
+          const srcObj = connectedSources.find(function (s) { return s.id === slot.sourceId; });
+          const effectiveQuality = (srcObj && srcObj.quality) || slot.quality || 'Captura 720/480';
+          slot.quality = effectiveQuality;
+          liveOutputQuality.value = effectiveQuality;
         }
         if (liveStatusBadge) {
           liveStatusBadge.classList.remove(
@@ -747,6 +750,11 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             }
           }
         }
+        playerSlots.forEach(function (s) {
+          if (!s.sourceId) return;
+          const src = activeSources.find(function (c) { return c.id === s.sourceId; });
+          if (src && src.quality) s.quality = src.quality;
+        });
         renderLivePlayer();
         syncControlsToSelectedSlot();
       }
@@ -769,12 +777,34 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       }
 
       if (liveOutputQuality) {
-        liveOutputQuality.addEventListener('change', function () {
+        liveOutputQuality.addEventListener('change', async function () {
           const slot = playerSlots[selectedPlayerIdx];
           if (!slot) return;
-          slot.quality = liveOutputQuality.value;
+          const prevQuality = slot.quality;
+          const newQuality = liveOutputQuality.value;
+          slot.quality = newQuality;
+          const srcObj = connectedSources.find(function (s) { return s.id === slot.sourceId; });
+          if (srcObj) srcObj.quality = newQuality;
+          const inputQualityEl = document.getElementById('input-quality');
+          if (inputQualityEl && srcObj) inputQualityEl.value = newQuality;
           refreshSlotMedia(selectedPlayerIdx);
           syncControlsToSelectedSlot();
+          if (!srcObj) return;
+          try {
+            const res = await fetch('/api/sources/' + encodeURIComponent(srcObj.id), {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
+              body: JSON.stringify({ quality: newQuality })
+            });
+            if (!res.ok) throw new Error('No se pudo guardar la calidad');
+            renderSourcesTable();
+          } catch {
+            slot.quality = prevQuality;
+            srcObj.quality = prevQuality;
+            if (inputQualityEl) inputQualityEl.value = prevQuality;
+            refreshSlotMedia(selectedPlayerIdx);
+            syncControlsToSelectedSlot();
+          }
         });
       }
 
