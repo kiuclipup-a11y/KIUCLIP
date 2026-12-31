@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kiu-clip-v7';
+const CACHE_NAME = 'kiu-clip-v8';
 const ASSETS = [
   '/manifest.json',
   '/favicon.ico',
@@ -32,7 +32,8 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname === '/app.js') {
+  // app.js y las vistas HTML siempre se traen frescas; solo se usa caché si no hay red.
+  if (url.pathname === '/app.js' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
