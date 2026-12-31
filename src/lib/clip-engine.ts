@@ -197,10 +197,16 @@ function pipeYtDlpToFfmpeg(cmd: string, args: string[], dest: string, durationSe
   });
 }
 
+function maxHeightForQuality(quality?: string | null): number {
+  if (quality === "Captura 480p") return 480;
+  if (quality === "Captura 1080p") return 1080;
+  return 720; // Captura 720/480 (por defecto)
+}
+
 async function downloadPlatformUrl(
   url: string,
   workDir: string,
-  options: { incremental?: boolean; targetDurationSec?: number } = {}
+  options: { incremental?: boolean; targetDurationSec?: number; quality?: string | null } = {}
 ): Promise<{ path: string; isLive: boolean }> {
   await mkdir(workDir, { recursive: true });
   const metadataOut = await ytDlpOutput([
@@ -216,13 +222,16 @@ async function downloadPlatformUrl(
     throw new Error("La plataforma no devolvió información válida de la transmisión");
   }
   const isLive = metadata.is_live === true || metadata.live_status === "is_live";
+  const maxHeight = maxHeightForQuality(options.quality);
+  const liveFormat = `best[height<=${maxHeight}]/best`;
+  const vodFormat = `bestvideo[height<=${maxHeight}]+bestaudio/best[height<=${maxHeight}]/best`;
 
   if (isLive) {
     const dest = join(workDir, "input.mp4");
     const recordArgs = [
       "--no-playlist",
       "--no-live-from-start",
-      "-f", "best[height<=720]/best",
+      "-f", liveFormat,
       "-o", "-",
       url,
     ];
@@ -247,7 +256,7 @@ async function downloadPlatformUrl(
   const out = join(workDir, "input.%(ext)s");
   const args = [
     "--no-playlist",
-    "-f", "bestvideo[height<=720]+bestaudio/best[height<=720]/best",
+    "-f", vodFormat,
     "--merge-output-format", "mp4",
     "-o", out,
     url,
@@ -411,6 +420,7 @@ async function processSessionInner(
       const platformMedia = await downloadPlatformUrl(sourceUrl, workDir, {
         incremental,
         targetDurationSec: Number(source.max_duration_sec || 60) + 15,
+        quality: session.quality || source.quality,
       });
       inputPath = platformMedia.path;
       isLiveInput = platformMedia.isLive;
@@ -753,10 +763,19 @@ async function processSessionInner(
       });
     }
 
-    const { error: insertError } = await admin.from("clips").insert(clipRows);
-    if (insertError) throw new Error("No se pudieron registrar los clips generados");
+    if (clipRows.length > 0) {
+      const { error: insertError } = await admin
+        .from("clips")
+        .upsert(clipRows, { onConflict: "session_id,trim_start_sec,trim_end_sec", ignoreDuplicates: true });
+      if (insertError) throw new Error("No se pudieron registrar los clips generados");
+    }
 
-    const totalClips = existingCount + clipRows.length;
+    const { count: totalCount } = await admin
+      .from("clips")
+      .select("id", { count: "exact", head: true })
+      .eq("session_id", session.id)
+      .neq("status", "failed");
+    const totalClips = totalCount ?? (existingCount + clipRows.length);
     const reachedTarget = totalClips >= targetCount;
 
     if (!incremental || reachedTarget) {

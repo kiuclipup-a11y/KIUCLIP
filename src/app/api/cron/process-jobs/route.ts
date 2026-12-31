@@ -4,44 +4,65 @@ import { processSession } from "@/lib/clip-engine";
 
 export async function POST(request: Request) {
   const token = request.headers.get("x-worker-token");
-  if (process.env.NODE_ENV === "production" && !process.env.WORKER_TOKEN) {
+  const expected = process.env.WORKER_TOKEN;
+  if (!expected) {
     return NextResponse.json(
       { error: "WORKER_TOKEN no configurado" },
       { status: 503 }
     );
   }
-  if (process.env.WORKER_TOKEN && token !== process.env.WORKER_TOKEN) {
+  if (token !== expected) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
   const admin = createSupabaseAdminClient();
+  const nowIso = new Date().toISOString();
+  const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  // Recuperar jobs atascados (worker caído/timeout) para reintento controlado.
+  await admin
+    .from("jobs")
+    .update({ status: "pending", error: "stale-running-retry", started_at: null })
+    .eq("type", "clip_generation")
+    .eq("status", "running")
+    .lt("started_at", staleBefore);
+
   const { data: jobs } = await admin
     .from("jobs")
     .select("id, payload")
     .eq("type", "clip_generation")
     .eq("status", "pending")
+    .order("created_at", { ascending: true })
     .limit(5);
 
   const results: string[] = [];
   for (const job of jobs ?? []) {
+    // Claim atómico: solo un worker/proceso ejecuta este job.
+    const { data: claimed } = await admin
+      .from("jobs")
+      .update({ status: "running", started_at: nowIso, error: null })
+      .eq("id", job.id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
+    if (!claimed) continue;
+
     const sessionId = (job.payload as { sessionId?: string })?.sessionId;
     if (!sessionId) {
-      await admin.from("jobs").update({ status: "failed", error: "missing sessionId" }).eq("id", job.id);
+      await admin.from("jobs").update({ status: "failed", finished_at: new Date().toISOString(), error: "missing sessionId" }).eq("id", job.id);
       results.push(`${job.id}: failed (no session)`);
       continue;
     }
-    await admin.from("jobs").update({ status: "running", started_at: new Date().toISOString() }).eq("id", job.id);
     try {
       const result = await processSession(sessionId, { incremental: false });
-      const ok = result.mode === "completed" || result.mode === "generated" || result.mode === "queued";
+      const ok = result.mode === "completed" || result.mode === "generated" || result.mode === "queued" || result.mode === "waiting";
       await admin.from("jobs").update({
         status: ok ? "completed" : "failed",
         finished_at: new Date().toISOString(),
-        error: ok ? null : (result as { error?: string }).error ?? null,
+        error: ok ? null : (result as { error?: string }).error ?? "processing-failed",
       }).eq("id", job.id);
       results.push(`${job.id}: ${result.mode}`);
     } catch (e) {
-      await admin.from("jobs").update({ status: "failed", finished_at: new Date().toISOString(), error: String(e) }).eq("id", job.id);
+      await admin.from("jobs").update({ status: "failed", finished_at: new Date().toISOString(), error: String(e).slice(0, 500) }).eq("id", job.id);
       results.push(`${job.id}: error`);
     }
   }

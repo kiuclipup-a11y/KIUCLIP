@@ -1,14 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { entitlementFromUser, getEntitlementForUser } from "@/lib/account";
+import { CSRF_COOKIE, CSRF_HEADER, isAuthApiPath, isMutatingMethod, shouldValidateCsrf, validateCsrfTokens } from "@/lib/csrf";
 
 // ---------------------------------------------------------------------------
 // Constantes de seguridad
 // ---------------------------------------------------------------------------
 
 const MAX_BODY_BYTES = 2_000_000; // 2 MB límite de cuerpo de request
-const CSRF_HEADER = "x-csrf-token";
-const CSRF_COOKIE = "kiu_csrf";
 
 // Patrones sospechosos (inyección SQL, XSS, path traversal, comandos OS)
 const SUSPICIOUS_PATTERNS = [
@@ -25,7 +24,7 @@ function containsSuspiciousPattern(value: string): boolean {
   return false;
 }
 
-function hasSuspiciousParams(request: NextRequest): boolean {
+export function hasSuspiciousParams(request: NextRequest): boolean {
   const { searchParams } = request.nextUrl;
   for (const [, value] of searchParams.entries()) {
     if (containsSuspiciousPattern(value)) return true;
@@ -110,17 +109,8 @@ function isExpensiveRoute(pathname: string): boolean {
 }
 
 function isAuthRoute(pathname: string): boolean {
-  return (
-    pathname === "/api/auth/login" ||
-    pathname === "/api/auth/signup" ||
-    pathname === "/api/auth/signout" ||
-    pathname === "/api/auth/callback"
-  );
+  return isAuthApiPath(pathname);
 }
-
-// ---------------------------------------------------------------------------
-// CSRF: generar y validar token
-// ---------------------------------------------------------------------------
 
 function getCsrfCookie(request: NextRequest): string | null {
   return request.cookies.get(CSRF_COOKIE)?.value ?? null;
@@ -128,7 +118,7 @@ function getCsrfCookie(request: NextRequest): string | null {
 
 function setCsrfCookie(response: NextResponse, token: string): void {
   response.cookies.set(CSRF_COOKIE, token, {
-    httpOnly: true,
+    httpOnly: false, // el frontend debe leerlo para enviarlo en header
     secure: process.env.NODE_ENV === "production",
     sameSite: "strict",
     path: "/",
@@ -137,15 +127,8 @@ function setCsrfCookie(response: NextResponse, token: string): void {
 }
 
 function validateCsrfToken(request: NextRequest): boolean {
-  // Solo validar en métodos que mutan estado
-  const method = request.method;
-  if (method === "GET" || method === "HEAD" || method === "OPTIONS") return true;
-
-  const cookieToken = getCsrfCookie(request);
-  const headerToken = request.headers.get(CSRF_HEADER);
-  if (!cookieToken || !headerToken) return false;
-  if (cookieToken !== headerToken) return false;
-  return true;
+  if (!isMutatingMethod(request.method)) return true;
+  return validateCsrfTokens(getCsrfCookie(request), request.headers.get(CSRF_HEADER));
 }
 
 // ---------------------------------------------------------------------------
@@ -164,7 +147,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // --- Límite de tamaño de cuerpo (solo métodos con body) ---
-  if (request.method === "POST" || request.method === "PUT" || request.method === "PATCH") {
+  if (isMutatingMethod(request.method) && request.method !== "DELETE") {
     const contentLength = request.headers.get("content-length");
     if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
       return new NextResponse(
@@ -218,12 +201,9 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
-  // Generar/rotar token CSRF para rutas protegidas
-  if (isProtected && user) {
-    const existing = getCsrfCookie(request);
-    if (!existing) {
-      setCsrfCookie(response, generateCsrfToken());
-    }
+  // Generar token CSRF para páginas de app (el frontend lo envía en mutaciones API).
+  if (!getCsrfCookie(request) && (isProtected || path === "/login" || path === "/")) {
+    setCsrfCookie(response, generateCsrfToken());
   }
 
   if (isProtected && !user) {
@@ -266,6 +246,16 @@ function applyRateLimit(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const ip = extractClientIp(request);
 
+  // CSRF para mutaciones API (excluye webhooks/cron/callback OAuth y rutas auth públicas).
+  if (shouldValidateCsrf(request.method, pathname)) {
+    if (!validateCsrfToken(request)) {
+      return new NextResponse(
+        JSON.stringify({ error: "CSRF inválido. Recarga la página e inténtalo de nuevo." }),
+        { status: 403, headers: { "content-type": "application/json" } }
+      );
+    }
+  }
+
   let limiter;
   let key: string;
 
@@ -286,9 +276,6 @@ function applyRateLimit(request: NextRequest): NextResponse {
   response.headers.set("x-ratelimit-limit", String(limiter.maxRequests));
   response.headers.set("x-ratelimit-remaining", String(result.remaining));
   response.headers.set("x-ratelimit-reset", String(result.resetAt));
-
-  // CSRF: validación desactivada para no bloquear el flujo (no se exige token).
-  // Las operaciones sensibles quedan protegidas por autenticación y rate limiting.
 
   if (!result.allowed) {
     const retryAfter = Math.max(1, Math.ceil((result.resetAt - Date.now()) / 1000));
@@ -311,5 +298,5 @@ function applyRateLimit(request: NextRequest): NextResponse {
 }
 
 export const config = {
-  matcher: ["/kiuclip.html", "/Kiuclip.html", "/paywall", "/dashboard/:path*", "/api/:path*"],
+  matcher: ["/", "/login", "/kiuclip.html", "/Kiuclip.html", "/paywall", "/dashboard/:path*", "/api/:path*"],
 };

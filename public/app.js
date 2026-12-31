@@ -452,7 +452,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           const res = await fetch('/api/capture-sessions', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ sourceId: slot.sourceId }),
           });
           const data = await res.json().catch(function () { return {}; });
@@ -836,7 +836,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
               await fetch('/api/capture-sessions/' + sessionId + '/process', { method: 'POST', headers: { 'X-CSRF-TOKEN': getCsrfToken() } }).catch(function () {});
               await fetch('/api/capture-sessions/' + sessionId, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ status: 'delivered' })
               }).catch(function () {});
               finishLiveSlotForSession(sessionId);
@@ -940,7 +940,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         if (!sourceId) return false;
         const res = await fetch('/api/sources/' + encodeURIComponent(sourceId), {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
           body: JSON.stringify({ status: status })
         });
         if (!res.ok) return false;
@@ -999,7 +999,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           const res = await fetch('/api/sources', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ name: nombre, mode: selectedMode, url: enlace, quality: calidad, clipCount: clipCount, minDuration: minDuration, maxDuration: maxDuration }),
           });
           const data = await res.json().catch(function () { return {}; });
@@ -1359,7 +1359,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       async function saveClipSubtitleCues(clip, cues) {
         const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
           body: JSON.stringify({ subtitleCues: cues }),
         });
         const data = await res.json().catch(function () { return {}; });
@@ -1402,7 +1402,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             autoSubtitleAttempted.add(clip.id);
             const autoRes = await fetch('/api/clips/' + encodeURIComponent(clip.id) + '/subtitles/auto', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({
                 language: bs.subtitleAutoLang || 'es',
                 mode: bs.subtitleAutoMode || 'phrases',
@@ -1417,7 +1417,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           if (!Array.isArray(clip.cues) || clip.cues.length === 0 || clip.subtitlesBurnedAt) return;
           const renderRes = await fetch('/api/clips/' + encodeURIComponent(clip.id) + '/render', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ playbackSpeed: clampClipSpeed(clip.playbackSpeed || 1), burnSubtitles: true }),
           });
           const renderData = await renderRes.json().catch(function () { return {}; });
@@ -1486,7 +1486,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           if (cues.length === 0) {
             const response = await fetch('/api/clips/' + encodeURIComponent(clip.id) + '/subtitles/auto', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ language: 'es', mode: 'phrases', uppercase: false }),
             });
             const data = await response.json().catch(function () { return {}; });
@@ -1496,7 +1496,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           const generatedTitle = makeLocalClipTitle(cues, sourceName, index);
           const response = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ title: generatedTitle }),
           });
           const data = await response.json().catch(function () { return {}; });
@@ -1958,7 +1958,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
                   try {
                     await fetch('/api/clips/' + encodeURIComponent(clipNow.id), {
                       method: 'PATCH',
-                      headers: { 'Content-Type': 'application/json' },
+                      headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                       body: JSON.stringify({ subtitleCues: clipNow.cues || [] })
                     });
                   } catch (e) {}
@@ -2010,8 +2010,8 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             const pressedCount = document.querySelectorAll('.pub-platform-btn[aria-pressed="true"]').length;
             if (pressedCount >= pubMaxPlatforms()) {
               setPubNote(activePlan === 'kiu_pro'
-                ? 'Tu plan Estudio permite hasta 4 destinos por publicación.'
-                : 'Tu plan Pro permite hasta 2 destinos por publicación. Pásate a Estudio para publicar en los 4.', true);
+                ? 'Tu plan Kiu Pro permite hasta 4 destinos por publicación.'
+                : 'Tu plan Kiu permite hasta 2 destinos por publicación. Pásate a Kiu Pro para publicar en los 4.', true);
               return;
             }
           }
@@ -2036,7 +2036,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
               method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({
                 title: pubRevTitle ? pubRevTitle.value.trim() : clip.title,
                 trimStartSec: pubRevTrimStart ? Number(pubRevTrimStart.value) || 0 : clip.trimStart,
@@ -2067,7 +2067,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({
               title: pubRevTitle ? pubRevTitle.value.trim() : clip.title,
               trimStartSec: pubRevTrimStart ? Number(pubRevTrimStart.value) || 0 : clip.trimStart,
@@ -2109,7 +2109,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
             method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ playbackSpeed: clamped }),
           });
           const data = await res.json().catch(function () { return {}; });
@@ -2187,7 +2187,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/clips/' + encodeURIComponent(clip.id) + '/render', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ playbackSpeed: speed, burnSubtitles: hasUnburnedSubtitles }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -2214,9 +2214,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           if (!confirm('¿Eliminar este clip? Esta acción no se puede deshacer.')) return;
           pubRevDiscard.disabled = true;
           try {
-            const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
-              method: 'DELETE'
-            });
+            const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), { method: 'DELETE', headers: { 'X-CSRF-TOKEN': getCsrfToken() } });
             const data = await res.json().catch(function () { return {}; });
             if (!res.ok) throw new Error(data.error || 'No se pudo eliminar el clip');
             window.__pubCurrentClip = null;
@@ -2274,7 +2272,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             try {
               const res = await fetch('/api/publications/' + encodeURIComponent(id), {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ status: 'canceled' }),
               });
               const data = await res.json().catch(function () { return {}; });
@@ -2323,8 +2321,8 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           }
           if (platforms.length > pubMaxPlatforms()) {
             setPubNote(activePlan === 'kiu_pro'
-              ? 'Tu plan Estudio permite hasta 4 destinos por publicación.'
-              : 'Tu plan Pro permite hasta 2 destinos por publicación. Pásate a Estudio para publicar en los 4.', true);
+              ? 'Tu plan Kiu Pro permite hasta 4 destinos por publicación.'
+              : 'Tu plan Kiu permite hasta 2 destinos por publicación. Pásate a Kiu Pro para publicar en los 4.', true);
             return;
           }
 
@@ -2354,7 +2352,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
               try {
                 const res = await fetch('/api/publications', {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
+                  headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                   body: JSON.stringify({
                     clipId: entry.clip.id,
                     title: perClipTitle,
@@ -2492,12 +2490,12 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       }
 
       function applyPubPlanLimits() {
-        const isEstudio = activePlan === 'kiu_pro';
-         if (pubPlanBadge) pubPlanBadge.textContent = isEstudio ? 'Kiu Pro' : 'Kiu';
+        const isKiuPro = activePlan === 'kiu_pro';
+         if (pubPlanBadge) pubPlanBadge.textContent = isKiuPro ? 'Kiu Pro' : 'Kiu';
         const max = pubMaxPlatforms();
         document.querySelectorAll('.pub-platform-btn').forEach(function (b) {
-          b.title = isEstudio
-            ? 'Incluido en tu plan Estudio'
+          b.title = isKiuPro
+            ? 'Incluido en tu plan Kiu Pro'
             : 'Tu plan Pro permite hasta 2 destinos por publicación';
         });
         const pressedBtns = Array.from(document.querySelectorAll('.pub-platform-btn[aria-pressed="true"]'));
@@ -2505,9 +2503,9 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           pressedBtns.slice(max).forEach(function (b) { setPlatformPressed(b, false); });
         }
         if (pubPlanNote && !pubPlanNote.dataset.error) {
-          setPubNote(isEstudio
-            ? 'Tu plan Estudio permite publicar en los 4 destinos a la vez.'
-            : 'Tu plan Pro permite hasta 2 destinos por publicación. Estudio permite los 4.', false);
+          setPubNote(isKiuPro
+            ? 'Tu plan Kiu Pro permite publicar en los 4 destinos a la vez.'
+            : 'Tu plan Kiu permite hasta 2 destinos por publicación. Kiu Pro permite los 4.', false);
         }
         const autoSwitchEl = document.getElementById('pub-auto-switch');
         const nicheEl = document.getElementById('pub-niche-input');
@@ -2515,16 +2513,16 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         const analyzeEl = document.getElementById('btn-pub-analyze');
         [autoSwitchEl, nicheEl, channelsEl, analyzeEl].forEach(function (el) {
           if (!el) return;
-          el.disabled = !isEstudio;
-          el.classList.toggle('opacity-50', !isEstudio);
-          el.classList.toggle('pointer-events-none', !isEstudio && el === autoSwitchEl);
+          el.disabled = !isKiuPro;
+          el.classList.toggle('opacity-50', !isKiuPro);
+          el.classList.toggle('pointer-events-none', !isKiuPro && el === autoSwitchEl);
         });
         if (autoSwitchEl) {
-          autoSwitchEl.title = isEstudio
+          autoSwitchEl.title = isKiuPro
             ? 'Publicación automática sin revisión'
-            : 'Solo para cuentas Estudio';
+            : 'Solo para cuentas Kiu Pro';
         }
-        if (!isEstudio && typeof setPubAutoEnabled === 'function') {
+        if (!isKiuPro && typeof setPubAutoEnabled === 'function') {
           setPubAutoEnabled(false);
         }
       }
@@ -2572,7 +2570,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         }, partial || {});
         const res = await fetch('/api/pub-settings', {
           method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
           body: JSON.stringify(payload),
         });
         const data = await res.json().catch(function () { return {}; });
@@ -2713,7 +2711,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             try {
               const res = await fetch('/api/clips/' + encodeURIComponent(clip.id), {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ subtitleCues: clip.cues })
               });
               const data = await res.json().catch(function () { return {}; });
@@ -2937,7 +2935,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         pubSubtitleStyleSaveQueue = pubSubtitleStyleSaveQueue.catch(function () {}).then(async function () {
           const res = await fetch('/api/brand', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify(window.__brandSettings)
           });
           const data = await res.json().catch(function () { return {}; });
@@ -3005,7 +3003,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             const bs = window.__brandSettings || {};
             const res = await fetch('/api/clips/' + encodeURIComponent(clip.id) + '/subtitles/auto', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({
                 language: bs.subtitleAutoLang || 'es',
                 mode: bs.subtitleAutoMode || 'phrases',
@@ -3058,7 +3056,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             if (Array.isArray(clip.cues) && clip.cues.length > 0) {
               const renderRes = await fetch('/api/clips/' + encodeURIComponent(clip.id) + '/render', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ playbackSpeed: clampClipSpeed(clip.playbackSpeed || 1), burnSubtitles: true }),
               });
               const renderData = await renderRes.json().catch(function () { return {}; });
@@ -3149,15 +3147,15 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       }
 
       function applyCalPlanGating() {
-        const isEstudio = activePlan === 'kiu_pro';
+        const isKiuPro = activePlan === 'kiu_pro';
         if (calFolderActiveSwitch) {
-          calFolderActiveSwitch.disabled = !isEstudio;
-          calFolderActiveSwitch.classList.toggle('opacity-50', !isEstudio);
-          calFolderActiveSwitch.title = isEstudio
+          calFolderActiveSwitch.disabled = !isKiuPro;
+          calFolderActiveSwitch.classList.toggle('opacity-50', !isKiuPro);
+          calFolderActiveSwitch.title = isKiuPro
             ? 'Auto-publicación de esta carpeta'
-            : 'Solo para cuentas Estudio';
+            : 'Solo para cuentas Kiu Pro';
         }
-        if (!isEstudio) {
+        if (!isKiuPro) {
           const folder = getSelectedCalFolder();
           if (folder && folder.calActive) {
             folder.calActive = false;
@@ -3404,7 +3402,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/calendar/settings', {
               method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ sourceId: folder.id, autoActive: next }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -3456,7 +3454,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             if (clip && clip.id) await ensureAutoSubtitles(clip, true);
             const res = await fetch('/api/calendar', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({
                 sourceId: folder.id,
                 clipId: clip && clip.id ? clip.id : null,
@@ -3565,7 +3563,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         if (!ctx.clip || !ctx.clip.id) throw new Error('Selecciona un clip para revisar');
         const res = await fetch('/api/clips/' + encodeURIComponent(ctx.clip.id), {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
           body: JSON.stringify(patch),
         });
         const data = await res.json().catch(function () { return {}; });
@@ -3941,7 +3939,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           const res = await fetch('/api/capture-sessions/' + sessionId + '/process', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ incremental: true }),
           });
           const data = await res.json().catch(function () { return {}; });
@@ -4118,11 +4116,12 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
                 const ds = dData.sessions && dData.sessions[0];
                 if (ds && ds.id === prevId) applySessionStatus('delivered');
                 else {
-                  activeSessionId = null;
-                  applySessionStatus('failed');
+                  resetProductionPipeline();
+                  if (prodStatusText) prodStatusText.textContent = fuentesCount > 0 ? fuentesCount + (fuentesCount === 1 ? ' fuente conectada' : ' fuentes conectadas') : 'Sin producciones activas';
+                  resetRevisarClips();
                 }
               } catch (e) {
-                activeSessionId = null;
+                resetProductionPipeline();
               }
             }
             if (changedSlots.length) changedSlots.forEach(refreshSlotMedia);
@@ -4173,6 +4172,9 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             applySessionStatus(s.status);
             loadDeliveredClipsPreview(s.id);
             startSessionPolling();
+          } else {
+            resetProductionPipeline();
+            if (prodStatusText) prodStatusText.textContent = fuentesCount > 0 ? fuentesCount + (fuentesCount === 1 ? ' fuente conectada' : ' fuentes conectadas') : 'Sin producciones activas';
           }
           renderLivePlayer();
         } catch (e) {}
@@ -5386,7 +5388,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           const res = await fetch('/api/brand', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify(collectBrandSettings()),
           });
           const data = await res.json().catch(function () { return {}; });
@@ -5438,6 +5440,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             try {
               const res = await fetch('/api/capture-sessions/' + activeSessionId + '/process', {
                 method: 'POST',
+                headers: { 'X-CSRF-TOKEN': getCsrfToken() },
               });
               const data = await res.json().catch(function () { return {}; });
               if (data.mode === 'completed') {
@@ -5480,7 +5483,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/capture-sessions', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ sourceId: src.id }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -5617,7 +5620,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         });
         const res = await fetch('/api/clips/' + encodeURIComponent(currentSubClip.id), {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
           body: JSON.stringify({ subtitleCues: payload }),
         });
         const data = await res.json().catch(function () { return {}; });
@@ -5634,7 +5637,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         try {
           await fetch('/api/brand', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify(collectBrandSettings()),
           });
         } catch (e) {}
@@ -6321,7 +6324,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/me', {
               method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ displayName: nameVal, email: emailVal }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -6362,7 +6365,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/me/password', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ currentPassword: cur, newPassword: nw }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -6469,7 +6472,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/me/payment-method', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ type: 'paypal', paypalEmail: ppEmail }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -6489,7 +6492,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           }
         });
       }
-      // Plan y suscripción: KIU Pro y KIU Estudio, ciclos Mensual/Anual, modal de solicitud y cambio automático al fin de ciclo
+      // Plan y suscripción: Kiu y Kiu Pro, ciclos Mensual/Anual, modal de solicitud y cambio automático al fin de ciclo
        let currentPlan = 'kiu'; // 'kiu' | 'kiu_pro'
       let currentPlanCycle = 'mensual'; // 'mensual' | 'anual'
       let kiuCardCycle = 'mensual';
@@ -6575,7 +6578,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
            if (isKiu) {
             btnPlanKiu.textContent = 'Subir de nivel';
             btnPlanKiu.className = 'w-full py-gutter-sm px-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change';
-            btnPlanKiuPro.textContent = 'Solicitar KIU Estudio';
+            btnPlanKiuPro.textContent = 'Solicitar Kiu Pro';
             btnPlanKiuPro.className = 'w-full py-gutter-sm px-gutter-md rounded border border-light-primary/60 dark:border-dark-primary/60 bg-light-primary/10 dark:bg-dark-primary/10 text-light-primary dark:text-dark-primary font-label text-label-lg hover:bg-light-primary/20 dark:hover:bg-dark-primary/20 transition-colors duration-state-change';
           } else {
             btnPlanKiuPro.textContent = 'Cambiar plan';
@@ -6692,7 +6695,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       bindPlanCycleSwitch(planCycleKiuProSwitch, planCycleKiuProThumb, function (c) { kiuProCardCycle = c; });
 
       function updatePlanModalUI() {
-        const fromName = currentPlan === 'pro' ? 'KIU Pro' : 'KIU Estudio';
+        const fromName = currentPlan === 'pro' ? 'Kiu' : 'Kiu Pro';
          const toName = modalTargetPlan === 'kiu_pro' ? 'Kiu Pro' : 'Kiu';
         const priceObj = formatPlanPrice(modalTargetPlan, modalCycle);
         if (planModalTitle) {
@@ -6787,7 +6790,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             if (activeSubscription) {
               const res = await fetch('/api/me/plan-change', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ plan: modalTargetPlan, billing: modalCycle }),
               });
               const data = await res.json().catch(function () { return {}; });
@@ -6808,7 +6811,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             if (planModalStatus) planModalStatus.textContent = 'Redirigiendo a PayPal...';
             const checkout = await fetch('/api/paypal/create-subscription', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({
                 plan: modalTargetPlan,
                 billing: modalCycle === 'anual' ? 'annual' : 'monthly',
@@ -7015,7 +7018,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/me/referral', {
               method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ method: method, account: val }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -7114,7 +7117,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           } else if (u.plan.indexOf('Pro') !== -1) {
             proSum += u.price;
             proCount += 1;
-          } else if (u.plan.indexOf('Estudio') !== -1) {
+          } else if (u.plan.indexOf('Kiu Pro') !== -1 || u.plan.indexOf('Estudio') !== -1) {
             estSum += u.price;
             estCount += 1;
           }
@@ -7234,7 +7237,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/admin/run-billing', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ userId: btn.dataset.id }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -7260,7 +7263,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/admin/run-billing', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({}),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -7370,7 +7373,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/admin/settings', {
               method: 'PUT',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ projectPaypalEmail: val }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -7404,7 +7407,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           try {
             const res = await fetch('/api/admin/expenses', {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
               body: JSON.stringify({ name: name, cat: cat, amount: amt, day: day }),
             });
             const data = await res.json().catch(function () { return {}; });
@@ -7437,13 +7440,13 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             if (act === 'toggle-auto') {
               res = await fetch('/api/admin/expenses', {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ id: id, auto: !exp.auto }),
               });
             } else if (act === 'pay-now') {
               res = await fetch('/api/admin/expenses', {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ id: id, paid: true }),
               });
               if (adminExpensesStatus) {
@@ -7452,7 +7455,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             } else if (act === 'remove') {
               res = await fetch('/api/admin/expenses', {
                 method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
                 body: JSON.stringify({ id: id }),
               });
             } else {
@@ -7509,7 +7512,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           }
           fetch('/api/admin/settings', {
             method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': getCsrfToken() },
             body: JSON.stringify({ autoEnabled: autoExpenseEnabled }),
           }).catch(function () {});
           renderAdminExpenses();

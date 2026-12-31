@@ -1,5 +1,15 @@
 import type { NextConfig } from "next";
 
+function supabaseOrigin(): string | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!url) return null;
+  try {
+    return new URL(url).origin;
+  } catch {
+    return null;
+  }
+}
+
 const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
@@ -13,6 +23,24 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
+    const supabase = supabaseOrigin();
+    const connectSrc = [
+      "'self'",
+      supabase,
+      "https://*.supabase.co",
+      "wss://*.supabase.co",
+      "https://api.paypal.com",
+      "https://api.sandbox.paypal.com",
+      "https://www.googleapis.com",
+      "https://www.tiktok.com",
+      "https://graph.instagram.com",
+      "https://graph.facebook.com",
+      "wss:",
+      "ws:",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     return [
       {
         source: "/sw.js",
@@ -40,7 +68,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: https: blob:; " +
               "media-src 'self' blob: https:; " +
               "font-src 'self' https://fonts.gstatic.com; " +
-              "connect-src 'self' https://gwcwmthitmmhdxiqxdey.supabase.co https://api.paypal.com https://api.sandbox.paypal.com https://www.googleapis.com https://www.tiktok.com https://graph.instagram.com https://graph.facebook.com wss: ws:; " +
+              `connect-src ${connectSrc}; ` +
               "object-src 'none'; " +
               "base-uri 'self'; " +
               "form-action 'self';",

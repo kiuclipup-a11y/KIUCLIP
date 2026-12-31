@@ -26,7 +26,19 @@ export async function GET(request: Request) {
     .limit(limit);
 
   if (active) {
-    query = query.in("status", ["capturing", "editing"]);
+    // Una captura activa solo es real si su fuente sigue conectada.
+    const { data: connectedSources } = await supabase
+      .from("sources")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("status", "connected");
+    const connectedIds = (connectedSources ?? []).map((s) => s.id);
+    if (connectedIds.length === 0) {
+      return NextResponse.json({ sessions: [] });
+    }
+    query = query
+      .in("status", ["capturing", "editing"])
+      .in("source_id", connectedIds);
   } else if (
     ["capturing", "editing", "delivered", "failed", "canceled"].includes(
       statusParam

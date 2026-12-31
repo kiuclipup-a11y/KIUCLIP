@@ -5,13 +5,14 @@ import { runPublicationWorker } from "@/lib/publication-processor";
 export async function POST(request: Request) {
   // Endpoint pensado para ser llamado por el worker/cron. Requiere service token.
   const token = request.headers.get("x-worker-token");
-  if (process.env.NODE_ENV === "production" && !process.env.WORKER_TOKEN) {
+  const expected = process.env.WORKER_TOKEN;
+  if (!expected) {
     return NextResponse.json(
       { error: "WORKER_TOKEN no configurado" },
       { status: 503 }
     );
   }
-  if (process.env.WORKER_TOKEN && token !== process.env.WORKER_TOKEN) {
+  if (token !== expected) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 

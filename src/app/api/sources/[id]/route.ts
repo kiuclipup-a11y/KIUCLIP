@@ -4,6 +4,23 @@ import { validateSourceInput, SOURCE_QUALITIES } from "../route";
 
 const STATUSES = ["connecting", "connected", "disconnected", "error"];
 
+async function cancelActiveSessionsForSource(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  sourceId: string,
+  userId: string
+): Promise<void> {
+  await supabase
+    .from("capture_sessions")
+    .update({
+      status: "canceled",
+      finished_at: new Date().toISOString(),
+      error: "Fuente desconectada",
+    })
+    .eq("source_id", sourceId)
+    .eq("user_id", userId)
+    .in("status", ["capturing", "editing"]);
+}
+
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -100,6 +117,10 @@ export async function PATCH(
     return NextResponse.json({ error: "Fuente no encontrada" }, { status: 404 });
   }
 
+  if (data.status === "disconnected") {
+    await cancelActiveSessionsForSource(supabase, id, user.id);
+  }
+
   return NextResponse.json({ source: data });
 }
 
@@ -143,6 +164,7 @@ export async function DELETE(
         { status: 500 }
       );
     }
+    await cancelActiveSessionsForSource(supabase, id, user.id);
     return NextResponse.json({ ok: true, disconnected: true });
   }
 

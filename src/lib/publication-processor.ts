@@ -157,7 +157,18 @@ async function processJob(admin: Admin, jobId: string): Promise<string> {
   return `${jobId}: ${outcome.status}`;
 }
 
+async function requeueStalePublicationJobs(admin: Admin): Promise<void> {
+  const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  await admin
+    .from("jobs")
+    .update({ status: "pending", started_at: null, error: "stale-running-retry" })
+    .eq("type", JOB_TYPE)
+    .eq("status", "running")
+    .lt("started_at", staleBefore);
+}
+
 async function processPendingJobs(admin: Admin, limit: number): Promise<string[]> {
+  await requeueStalePublicationJobs(admin);
   const { data: jobs } = await admin
     .from("jobs")
     .select("id")
@@ -286,13 +297,17 @@ async function enqueueAutoPublicationForClip(
     return null;
   }
 
-  await admin.from("jobs").insert({
+  const { error: jobErr } = await admin.from("jobs").insert({
     account_id: accountId ?? clip.account_id ?? null,
     user_id: userId,
     type: JOB_TYPE,
     status: "pending",
     payload: { publicationId: pub.id },
   });
+  // Índice único (migration 20261230000000) bloquea duplicados; se ignora colisión.
+  if (jobErr && !String(jobErr.code || "").includes("23505") && !String(jobErr.message || "").toLowerCase().includes("duplicate")) {
+    console.error("publication job insert failed:", jobErr);
+  }
 
   return pub.id;
 }
