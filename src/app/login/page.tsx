@@ -83,7 +83,7 @@ function LoginInner() {
     try {
       const match = document.cookie.match(/(?:^|;\s*)kiu_ref_code=([^;]+)/);
       if (!match) return;
-      const csrf = document.cookie.match(/(?:^|;\s*)kiu_csrf=([^;]+)/)?.[1];
+      const csrf = document.cookie.match(/(?:^|;\s*)kiu_csrf_v2=([^;]+)/)?.[1];
       await fetch("/api/me/referral/bind", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-TOKEN": decodeURIComponent(csrf) } : {}) },

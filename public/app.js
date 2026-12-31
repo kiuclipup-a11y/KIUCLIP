@@ -44,7 +44,7 @@
       const navButtons = document.querySelectorAll('.nav-item');
 
       function getCsrfToken() {
-        var m = document.cookie.match(/(?:^|;\s*)kiu_csrf=([^;]+)/);
+        var m = document.cookie.match(/(?:^|;\s*)kiu_csrf_v2=([^;]+)/);
         return m ? decodeURIComponent(m[1]) : '';
       }
 

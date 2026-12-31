@@ -57,7 +57,7 @@ export default function PaywallPage() {
     setStatus("Preparando tu suscripción en PayPal...");
     setLoading(true);
     try {
-      const csrf = document.cookie.match(/(?:^|;\s*)kiu_csrf=([^;]+)/)?.[1];
+      const csrf = document.cookie.match(/(?:^|;\s*)kiu_csrf_v2=([^;]+)/)?.[1];
       const res = await fetch("/api/paypal/create-subscription", {
         method: "POST",
         headers: { "Content-Type": "application/json", ...(csrf ? { "X-CSRF-TOKEN": decodeURIComponent(csrf) } : {}) },

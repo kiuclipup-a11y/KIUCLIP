@@ -1,7 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { entitlementFromUser, getEntitlementForUser } from "@/lib/account";
-import { CSRF_COOKIE, CSRF_HEADER, isAuthApiPath, isMutatingMethod, shouldValidateCsrf, validateCsrfTokens } from "@/lib/csrf";
+
+function isMutatingMethod(method: string): boolean {
+  return method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE";
+}
 
 // ---------------------------------------------------------------------------
 // Constantes de seguridad
@@ -40,12 +43,6 @@ function extractClientIp(request: NextRequest): string {
   const realIp = request.headers.get("x-real-ip");
   if (realIp) return realIp;
   return "unknown";
-}
-
-function generateCsrfToken(): string {
-  const array = new Uint8Array(32);
-  crypto.getRandomValues(array);
-  return Array.from(array, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -109,26 +106,13 @@ function isExpensiveRoute(pathname: string): boolean {
 }
 
 function isAuthRoute(pathname: string): boolean {
-  return isAuthApiPath(pathname);
-}
-
-function getCsrfCookie(request: NextRequest): string | null {
-  return request.cookies.get(CSRF_COOKIE)?.value ?? null;
-}
-
-function setCsrfCookie(response: NextResponse, token: string): void {
-  response.cookies.set(CSRF_COOKIE, token, {
-    httpOnly: false, // el frontend debe leerlo para enviarlo en header
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "strict",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7, // 7 días
-  });
-}
-
-function validateCsrfToken(request: NextRequest): boolean {
-  if (!isMutatingMethod(request.method)) return true;
-  return validateCsrfTokens(getCsrfCookie(request), request.headers.get(CSRF_HEADER));
+  return (
+    pathname === "/api/auth/login" ||
+    pathname === "/api/auth/signup" ||
+    pathname === "/api/auth/signout" ||
+    pathname === "/api/auth/callback" ||
+    pathname === "/api/auth/register"
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -201,11 +185,6 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
-  // Generar token CSRF para páginas de app (el frontend lo envía en mutaciones API).
-  if (!getCsrfCookie(request) && (isProtected || path === "/login" || path === "/")) {
-    setCsrfCookie(response, generateCsrfToken());
-  }
-
   if (isProtected && !user) {
     const url = new URL("/login", request.url);
     if (isApp) url.searchParams.set("next", "/kiuclip.html");
@@ -239,22 +218,12 @@ export async function proxy(request: NextRequest) {
 }
 
 // ---------------------------------------------------------------------------
-// Rate limiter con CSRF y límites diferenciados
+// Rate limiter con límites diferenciados
 // ---------------------------------------------------------------------------
 
 function applyRateLimit(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
   const ip = extractClientIp(request);
-
-  // CSRF para mutaciones API (excluye webhooks/cron/callback OAuth y rutas auth públicas).
-  if (shouldValidateCsrf(request.method, pathname)) {
-    if (!validateCsrfToken(request)) {
-      return new NextResponse(
-        JSON.stringify({ error: "CSRF inválido. Recarga la página e inténtalo de nuevo." }),
-        { status: 403, headers: { "content-type": "application/json" } }
-      );
-    }
-  }
 
   let limiter;
   let key: string;

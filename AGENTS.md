@@ -41,7 +41,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - `src/proxy.ts` (Next proxy, exported `config.matcher`) is the central gate: suspicious-query blocking, 2MB body limit, API rate limiting (general/expensive/auth tiers), Supabase session refresh, and entitlement redirects for `/kiuclip.html`, `/paywall`, `/dashboard/*`.
 - `/kiuclip.html` requires an entitled user; non-entitled users are redirected to `/paywall`; entitled users on paywall are redirected to `/kiuclip.html?plan=...`.
 - Plan/entitlement source of truth is `src/lib/account.ts` (`kiu` $7/3 captures, `kiu_pro` $20/6 captures; 24h trial from `user.created_at`). Paid state is read from `memberships` (preferred) and falls back to `app_metadata` (server-controlled). Superadmin/admin bypass billing (`SUPERADMIN_EMAILS` / `NEXT_PUBLIC_SUPERADMIN_EMAILS` / app_metadata role flags); only superadmin is "owner" for admin screens.
-- CSRF: proxy issues `kiu_csrf` cookie for protected routes and `public/app.js` sends `X-CSRF-TOKEN` on mutating fetches, but `applyRateLimit` currently does **not** enforce CSRF validation (see comment in `src/proxy.ts`). Do not assume CSRF is enforced server-side.
+- CSRF: **intentionally disabled** — it repeatedly blocked legitimate actions for existing users (`kiu_csrf_v2` / `X-CSRF-TOKEN` headers left in the frontend are ignored). Do **not** re-enable CSRF enforcement without the user's explicit request.
 
 ## Media/worker/runtime gotchas
 - Clip generation (`src/lib/clip-engine.ts`) requires system binaries `ffmpeg`/`ffprobe` and `yt-dlp` (not npm deps). Missing binaries break clip/capture flows at runtime.
