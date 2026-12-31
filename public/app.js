@@ -4008,6 +4008,10 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             incrementalErrors[sessionId] = data.error || 'No se pudo generar el clip';
             incrementalPhases[sessionId] = 'capturing';
             if (activeSessionId === sessionId) applySessionStatus('capturing');
+          } else if (data.mode === 'queued') {
+            incrementalErrors[sessionId] = 'La web publicada no tiene las herramientas de vídeo para generar clips';
+            incrementalPhases[sessionId] = 'capturing';
+            if (activeSessionId === sessionId) applySessionStatus('capturing');
           } else if (data.mode === 'waiting' && activeSessionId === sessionId) {
             incrementalPhases[sessionId] = 'capturing';
             applySessionStatus('capturing');
