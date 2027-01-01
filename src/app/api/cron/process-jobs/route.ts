@@ -19,20 +19,32 @@ export async function POST(request: Request) {
   const nowIso = new Date().toISOString();
   const staleBefore = new Date(Date.now() - 15 * 60 * 1000).toISOString();
   // Recuperar jobs atascados (worker caído/timeout) para reintento controlado.
-  await admin
+  const staleUpdate = await admin
     .from("jobs")
     .update({ status: "pending", error: "stale-running-retry", started_at: null })
     .eq("type", "clip_generation")
     .eq("status", "running")
     .lt("started_at", staleBefore);
+  if (staleUpdate.error) {
+    return NextResponse.json(
+      { error: `No se pudo consultar la base de datos: ${staleUpdate.error.message}` },
+      { status: 502 }
+    );
+  }
 
-  const { data: jobs } = await admin
+  const { data: jobs, error: jobsError } = await admin
     .from("jobs")
     .select("id, payload")
     .eq("type", "clip_generation")
     .eq("status", "pending")
     .order("created_at", { ascending: true })
     .limit(5);
+  if (jobsError) {
+    return NextResponse.json(
+      { error: `No se pudo consultar la base de datos: ${jobsError.message}` },
+      { status: 502 }
+    );
+  }
 
   const results: string[] = [];
   for (const job of jobs ?? []) {

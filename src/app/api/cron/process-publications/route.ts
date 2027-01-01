@@ -18,13 +18,15 @@ export async function POST(request: Request) {
 
   const admin = createSupabaseAdminClient();
   try {
+    const check = await admin.from("jobs").select("id").limit(1);
+    if (check.error) throw check.error;
     const results = await runPublicationWorker(admin);
     return NextResponse.json({ processed: results.length, results });
   } catch (e) {
     console.error("process-publications failed:", e);
     return NextResponse.json(
-      { error: "No se pudieron procesar las publicaciones" },
-      { status: 500 }
+      { error: `No se pudieron procesar las publicaciones: ${e && typeof e === "object" && "message" in e ? String(e.message) : "error de base de datos"}` },
+      { status: 502 }
     );
   }
 }
