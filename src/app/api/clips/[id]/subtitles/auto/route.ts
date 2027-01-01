@@ -5,7 +5,7 @@ import { writeFile, readFile, unlink, readdir, mkdtemp, access } from "fs/promis
 import { homedir, tmpdir } from "os";
 import { execFile } from "child_process";
 import { promisify } from "util";
-import { fetchSafe, isSafeUrl } from "@/lib/url-safety";
+import { readMediaFromUrl } from "@/lib/media-storage";
 
 const execFileAsync = promisify(execFile);
 
@@ -185,12 +185,8 @@ export async function POST(
   const outPath = join(tmpDir, "transcript.json");
 
   try {
-    if (!(await isSafeUrl(clip.file_url as string))) {
-      return NextResponse.json({ error: "URL de archivo no permitida" }, { status: 400 });
-    }
-    const res = await fetchSafe(clip.file_url as string);
-    if (!res.ok) throw new Error(`No se pudo descargar el clip (HTTP ${res.status})`);
-    await writeFile(videoPath, Buffer.from(await res.arrayBuffer()));
+    const { bytes } = await readMediaFromUrl(clip.file_url as string);
+    await writeFile(videoPath, bytes);
     await execFileAsync("ffmpeg", ["-y", "-i", videoPath, "-vn", "-ar", "16000", "-ac", "1", audioPath]);
 
     let cues: Cue[] = [];

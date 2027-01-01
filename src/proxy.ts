@@ -223,6 +223,8 @@ export async function proxy(request: NextRequest) {
 
 function applyRateLimit(request: NextRequest): NextResponse {
   const { pathname } = request.nextUrl;
+  // La lectura de archivos propios ya exige sesión y puede hacer muchas peticiones de rango.
+  if (pathname.startsWith("/api/media/")) return NextResponse.next();
   const ip = extractClientIp(request);
 
   let limiter;

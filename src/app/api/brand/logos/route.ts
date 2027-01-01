@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import {
+  assertUserMediaQuota,
+  getMediaUrl,
+  removeMedia,
+  uploadMedia,
+} from "@/lib/media-storage";
 
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 const LOGO_URL_TTL_SECONDS = 60 * 60;
@@ -67,13 +72,12 @@ export async function POST(request: Request) {
     .eq("user_id", user.id)
     .maybeSingle();
 
-  const admin = createSupabaseAdminClient();
   const logoId = randomUUID();
   const storagePath = `${user.id}/${logoId}.png`;
-  const { error: uploadError } = await admin.storage
-    .from("branding")
-    .upload(storagePath, buffer, { contentType: "image/png", upsert: false });
-  if (uploadError) {
+  try {
+    await assertUserMediaQuota(user.id, buffer.byteLength);
+    await uploadMedia("branding", storagePath, buffer, "image/png");
+  } catch {
     return NextResponse.json({ error: "No se pudo subir el logo" }, { status: 500 });
   }
 
@@ -92,13 +96,11 @@ export async function POST(request: Request) {
     .select("*")
     .single();
   if (insertError || !logo) {
-    await admin.storage.from("branding").remove([storagePath]);
+    await removeMedia("branding", [storagePath]);
     return NextResponse.json({ error: "No se pudo guardar el logo" }, { status: 500 });
   }
 
-  const signed = await admin.storage
-    .from("branding")
-    .createSignedUrl(storagePath, LOGO_URL_TTL_SECONDS);
+  const signedUrl = await getMediaUrl("branding", storagePath, LOGO_URL_TTL_SECONDS);
 
   return NextResponse.json(
     {
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
         id: logo.id as string,
         slot: Number(logo.slot),
         fileName: (logo.file_name as string) ?? "",
-        signedUrl: signed.data?.signedUrl ?? "",
+        signedUrl,
       },
     },
     { status: 201 }

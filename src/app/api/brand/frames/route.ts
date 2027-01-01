@@ -2,6 +2,12 @@ import { NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import {
+  assertUserMediaQuota,
+  getMediaUrl,
+  removeMedia,
+  uploadMedia,
+} from "@/lib/media-storage";
 
 const MAX_FRAME_BYTES = 10 * 1024 * 1024;
 const FRAME_URL_TTL_SECONDS = 60 * 60;
@@ -29,17 +35,12 @@ async function listFrames(userId: string) {
     .order("created_at", { ascending: true });
 
   const frames = await Promise.all(
-    (rows ?? []).map(async (frame) => {
-      const signed = await admin.storage
-        .from("branding")
-        .createSignedUrl(String(frame.storage_path), FRAME_URL_TTL_SECONDS);
-      return {
-        id: String(frame.id),
-        name: (frame.file_name as string) || "Marco",
-        signedUrl: signed.data?.signedUrl ?? "",
-        type: "custom",
-      };
-    })
+    (rows ?? []).map(async (frame) => ({
+      id: String(frame.id),
+      name: (frame.file_name as string) || "Marco",
+      signedUrl: await getMediaUrl("branding", String(frame.storage_path), FRAME_URL_TTL_SECONDS),
+      type: "custom",
+    }))
   );
   return frames;
 }
@@ -93,10 +94,10 @@ export async function POST(request: Request) {
   const admin = createSupabaseAdminClient();
   const frameId = randomUUID();
   const storagePath = `${user.id}/${frameId}.png`;
-  const { error: uploadError } = await admin.storage
-    .from("branding")
-    .upload(storagePath, buffer, { contentType: "image/png", upsert: false });
-  if (uploadError) {
+  try {
+    await assertUserMediaQuota(user.id, buffer.byteLength);
+    await uploadMedia("branding", storagePath, buffer, "image/png");
+  } catch {
     return NextResponse.json({ error: "No se pudo subir el marco" }, { status: 500 });
   }
 
@@ -114,20 +115,18 @@ export async function POST(request: Request) {
     .select("*")
     .single();
   if (insertError || !frame) {
-    await admin.storage.from("branding").remove([storagePath]);
+    await removeMedia("branding", [storagePath]);
     return NextResponse.json({ error: "No se pudo guardar el marco" }, { status: 500 });
   }
 
-  const signed = await admin.storage
-    .from("branding")
-    .createSignedUrl(storagePath, FRAME_URL_TTL_SECONDS);
+  const signedUrl = await getMediaUrl("branding", storagePath, FRAME_URL_TTL_SECONDS);
 
   return NextResponse.json(
     {
       frame: {
         id: String(frame.id),
         name: (frame.file_name as string) || "Marco",
-        signedUrl: signed.data?.signedUrl ?? "",
+        signedUrl,
         type: "custom",
       },
     },

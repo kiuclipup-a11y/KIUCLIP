@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 import { join } from "path";
 import { writeFile, readFile, rm } from "fs/promises";
 import { mkdtemp } from "fs/promises";
 import { tmpdir } from "os";
 import { execFile } from "child_process";
 import { promisify } from "util";
-import { fetchSafe, isSafeUrl } from "@/lib/url-safety";
+import {
+  assertUserMediaQuota,
+  getMediaUrl,
+  parseMediaUrl,
+  readMediaFromUrl,
+  uploadMedia,
+} from "@/lib/media-storage";
 
 export const maxDuration = 300;
 
 const execFileAsync = promisify(execFile);
 
 function storagePathFromUrl(fileUrl: string): string | null {
+  const local = parseMediaUrl(fileUrl);
+  if (local) return local.path;
   try {
     const url = new URL(fileUrl);
     const parts = url.pathname.split("/");
@@ -224,11 +231,6 @@ export async function POST(
     return NextResponse.json({ error: "El clip no tiene archivo de video" }, { status: 400 });
   }
 
-  if (!(await isSafeUrl(fileUrl))) {
-    return NextResponse.json({ error: "URL de archivo no permitida" }, { status: 400 });
-  }
-
-  const admin = createSupabaseAdminClient();
   const workDir = await mkdtemp(join(tmpdir(), "kiu-render-"));
   try {
     const inputPath = join(workDir, "input.mp4");
@@ -271,10 +273,8 @@ export async function POST(
       await writeFile(assPath, buildAss(cues, (brand as Record<string, unknown> | null) ?? null, speed));
     }
 
-    const res = await fetchSafe(fileUrl);
-    if (!res.ok) throw new Error("No se pudo descargar el video");
-    const ab = await res.arrayBuffer();
-    await writeFile(inputPath, Buffer.from(ab));
+    const { bytes } = await readMediaFromUrl(fileUrl);
+    await writeFile(inputPath, bytes);
 
     // detectar si hay audio
     let hasAudio = false;
@@ -310,15 +310,9 @@ export async function POST(
 
     const outBuffer = await readFile(outPath);
     const storagePath = storagePathFromUrl(fileUrl) ?? `${user.id}/${clip.session_id}/clip-${id}.mp4`;
-    const { error: uploadError } = await admin.storage
-      .from("clips")
-      .upload(storagePath, outBuffer, { contentType: "video/mp4", upsert: true });
-    if (uploadError) throw new Error("No se pudo subir el video procesado");
-
-    const signed = await admin.storage
-      .from("clips")
-      .createSignedUrl(storagePath, 60 * 60 * 24 * 365);
-    const outFileUrl = signed.data?.signedUrl ?? "";
+    await assertUserMediaQuota(user.id, outBuffer.byteLength);
+    await uploadMedia("clips", storagePath, outBuffer, "video/mp4");
+    const outFileUrl = await getMediaUrl("clips", storagePath);
 
     const durationSec = Number(clip.duration_sec);
     const newDurationSec = durationSec > 0 ? Math.round(durationSec / speed) : null;

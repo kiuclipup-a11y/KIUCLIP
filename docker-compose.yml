@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      MEDIA_STORAGE: local
+      MEDIA_LOCAL_DIR: /app/data/media
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    volumes:
+      - kiu_media:/app/data/media
+
+  worker:
+    build: .
+    restart: unless-stopped
+    command: ["node", "scripts/worker.mjs"]
+    depends_on:
+      - app
+    env_file:
+      - .env.local
+    environment:
+      MEDIA_STORAGE: local
+      MEDIA_LOCAL_DIR: /app/data/media
+      APP_URL: http://app:3000
+    volumes:
+      - kiu_media:/app/data/media
+
+volumes:
+  kiu_media:

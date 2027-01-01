@@ -4,10 +4,14 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { createSupabaseAdminClient } from "./supabase-admin";
 import { isSafeUrl } from "./url-safety";
+import {
+  assertUserMediaQuota,
+  downloadMedia,
+  getMediaUrl,
+  uploadMedia,
+} from "./media-storage";
 
 type Admin = ReturnType<typeof createSupabaseAdminClient>;
-
-const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 365;
 const DEFAULT_FRAME_FILES: Record<string, string> = {
   "default-1": "marco-1.png",
   "default-2": "marco-2.png",
@@ -517,9 +521,7 @@ async function processSessionInner(
         .maybeSingle();
       if (!logo?.storage_path) return null;
       try {
-        const downloaded = await admin.storage.from("branding").download(String(logo.storage_path));
-        if (downloaded.error || !downloaded.data) return null;
-        const buf = Buffer.from(await downloaded.data.arrayBuffer());
+        const buf = await downloadMedia("branding", String(logo.storage_path));
         if (!buf.length) return null;
         const path = join(workDir, fileName);
         await writeFile(path, buf);
@@ -582,12 +584,7 @@ async function processSessionInner(
           .maybeSingle();
         if (frame?.storage_path) {
           try {
-            const downloaded = await admin.storage
-              .from("branding")
-              .download(String(frame.storage_path));
-            if (!downloaded.error && downloaded.data) {
-              frameBuffer = Buffer.from(await downloaded.data.arrayBuffer());
-            }
+            frameBuffer = await downloadMedia("branding", String(frame.storage_path));
           } catch {
             frameBuffer = null;
           }
@@ -716,37 +713,19 @@ async function processSessionInner(
       const storageBase = `${session.user_id}/${session.id}`;
       const clipStoragePath = `${storageBase}/${outName}`;
       const clipBuffer = await readFile(outPath);
-      const { error: uploadError } = await admin.storage
-        .from("clips")
-        .upload(clipStoragePath, clipBuffer, {
-          contentType: "video/mp4",
-          upsert: true,
-        });
-      if (uploadError) throw new Error(`No se pudo subir el clip ${seg.index + 1}`);
+      await assertUserMediaQuota(session.user_id, clipBuffer.byteLength);
+      await uploadMedia("clips", clipStoragePath, clipBuffer, "video/mp4");
 
       let thumbnailUrl = "";
       try {
         const thumbBuffer = await readFile(thumbPath);
-        const { error: thumbError } = await admin.storage
-          .from("clips")
-          .upload(`${storageBase}/${thumbName}`, thumbBuffer, {
-            contentType: "image/jpeg",
-            upsert: true,
-          });
-        if (!thumbError) {
-          const signed = await admin.storage
-            .from("clips")
-            .createSignedUrl(`${storageBase}/${thumbName}`, SIGNED_URL_TTL_SECONDS);
-          thumbnailUrl = signed.data?.signedUrl ?? "";
-        }
+        await uploadMedia("clips", `${storageBase}/${thumbName}`, thumbBuffer, "image/jpeg");
+        thumbnailUrl = await getMediaUrl("clips", `${storageBase}/${thumbName}`);
       } catch {
         thumbnailUrl = "";
       }
 
-      const signedClip = await admin.storage
-        .from("clips")
-        .createSignedUrl(clipStoragePath, SIGNED_URL_TTL_SECONDS);
-      const fileUrl = signedClip.data?.signedUrl ?? "";
+      const fileUrl = await getMediaUrl("clips", clipStoragePath);
 
       clipRows.push({
         user_id: session.user_id,

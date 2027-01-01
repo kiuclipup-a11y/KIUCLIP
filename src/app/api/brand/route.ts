@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { getMediaUrl } from "@/lib/media-storage";
 
 function isLocalSubtitleEngineReady(): boolean {
   const pythonPaths = [
@@ -273,19 +273,13 @@ async function loadBrand(userId: string) {
     .eq("user_id", userId)
     .order("slot", { ascending: true });
 
-  const admin = createSupabaseAdminClient();
   const logos = await Promise.all(
-    (logoRows ?? []).map(async (logo) => {
-      const signed = await admin.storage
-        .from("branding")
-        .createSignedUrl(logo.storage_path, LOGO_URL_TTL_SECONDS);
-      return {
-        id: logo.id as string,
-        slot: Number(logo.slot),
-        fileName: (logo.file_name as string) ?? "",
-        signedUrl: signed.data?.signedUrl ?? "",
-      };
-    })
+    (logoRows ?? []).map(async (logo) => ({
+      id: logo.id as string,
+      slot: Number(logo.slot),
+      fileName: (logo.file_name as string) ?? "",
+      signedUrl: await getMediaUrl("branding", logo.storage_path, LOGO_URL_TTL_SECONDS),
+    }))
   );
 
   const { data: frameRows } = await supabase
@@ -294,17 +288,12 @@ async function loadBrand(userId: string) {
     .eq("user_id", userId)
     .order("created_at", { ascending: true });
   const frames = await Promise.all(
-    (frameRows ?? []).map(async (frame) => {
-      const signed = await admin.storage
-        .from("branding")
-        .createSignedUrl(String(frame.storage_path), LOGO_URL_TTL_SECONDS);
-      return {
-        id: String(frame.id),
-        name: (frame.file_name as string) || "Marco",
-        signedUrl: signed.data?.signedUrl ?? "",
-        type: "custom",
-      };
-    })
+    (frameRows ?? []).map(async (frame) => ({
+      id: String(frame.id),
+      name: (frame.file_name as string) || "Marco",
+      signedUrl: await getMediaUrl("branding", String(frame.storage_path), LOGO_URL_TTL_SECONDS),
+      type: "custom",
+    }))
   );
 
   return {

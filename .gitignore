@@ -38,6 +38,9 @@ yarn-error.log*
 .env.*
 !.env.example
 
+# media local (archivos de clientes en modo servidor propio)
+/data
+
 # vercel
 .vercel
 

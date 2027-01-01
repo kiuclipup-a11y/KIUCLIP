@@ -1,5 +1,5 @@
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
-import { fetchSafe } from "@/lib/url-safety";
+import { readMediaFromUrl } from "@/lib/media-storage";
 import {
   publishToPlatforms,
   summarizePublishResults,
@@ -69,11 +69,8 @@ export async function processPublicationById(
 
     if (!clip?.file_url) throw new Error("El clip no tiene archivo de video");
 
-    const res = await fetchSafe(clip.file_url);
-    if (!res.ok) throw new Error(`No se pudo descargar el video (HTTP ${res.status})`);
-
-    const videoBytes = new Uint8Array(await res.arrayBuffer());
-    const mimeType = res.headers.get("content-type") ?? "video/mp4";
+    const { bytes, mimeType } = await readMediaFromUrl(clip.file_url);
+    const videoBytes = new Uint8Array(bytes);
     const platforms = (pub.platforms ?? []) as SocialPlatform[];
     if (platforms.length === 0) throw new Error("La publicación no tiene plataformas");
 

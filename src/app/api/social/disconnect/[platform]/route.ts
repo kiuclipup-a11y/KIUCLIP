@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
 
 type SocialPlatform = "YouTube Shorts" | "TikTok" | "Instagram Reels" | "Facebook Reels";
 
@@ -35,13 +34,6 @@ export async function DELETE(
 
   if (error) {
     return NextResponse.json({ error: "No se pudo desconectar la plataforma" }, { status: 500 });
-  }
-
-  const admin = createSupabaseAdminClient();
-  try {
-    await admin.storage.from("branding").remove([]);
-  } catch {
-    // ignorar
   }
 
   return NextResponse.json({ ok: true, platform });

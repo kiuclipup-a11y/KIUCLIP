@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { removeMedia } from "@/lib/media-storage";
 
 export async function DELETE(
   _request: Request,
@@ -24,8 +24,7 @@ export async function DELETE(
   if (!logo) {
     // El registro ya fue borrado (por ejemplo, desde Supabase): limpiar el archivo
     // y responder OK para que la interfaz pueda quitar la marca sin quedarse atascada.
-    const admin = createSupabaseAdminClient();
-    await admin.storage.from("branding").remove([`${user.id}/${id}.png`]);
+    await removeMedia("branding", [`${user.id}/${id}.png`]);
     return NextResponse.json({ ok: true, alreadyDeleted: true });
   }
 
@@ -38,8 +37,7 @@ export async function DELETE(
     return NextResponse.json({ error: "No se pudo borrar el logo" }, { status: 500 });
   }
 
-  const admin = createSupabaseAdminClient();
-  await admin.storage.from("branding").remove([logo.storage_path as string]);
+  await removeMedia("branding", [logo.storage_path as string]);
 
   return NextResponse.json({ ok: true });
 }

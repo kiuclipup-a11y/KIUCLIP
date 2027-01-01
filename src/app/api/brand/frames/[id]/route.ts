@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { createSupabaseAdminClient } from "@/lib/supabase-admin";
+import { removeMedia } from "@/lib/media-storage";
 
 export async function DELETE(
   _request: Request,
@@ -35,7 +36,7 @@ export async function DELETE(
     return NextResponse.json({ error: "No se pudo borrar el marco" }, { status: 500 });
   }
 
-  await admin.storage.from("branding").remove([String(frame.storage_path)]);
+  await removeMedia("branding", [String(frame.storage_path)]);
 
   return NextResponse.json({ ok: true });
 }
