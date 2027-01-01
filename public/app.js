@@ -1957,10 +1957,18 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
         const clip = folder && !isNaN(clipIdx) ? folder.clips[clipIdx] : null;
         if (!clip) {
           window.__pubCurrentClip = null;
+          const subSection = document.getElementById('pub-subtitle-editor-section');
+          if (subSection) subSection.hidden = true;
+          const subOverlay = document.getElementById('pub-sub-overlay');
+          if (subOverlay) subOverlay.hidden = true;
           syncPubSpeedUi(null, 1);
           setPubSpeedStatus('Selecciona un clip para ajustar la velocidad', 'neutral');
           return;
         }
+        const subSection = document.getElementById('pub-subtitle-editor-section');
+        if (subSection) subSection.hidden = false;
+        const subOverlay = document.getElementById('pub-sub-overlay');
+        if (subOverlay) subOverlay.hidden = false;
 
         // 1. PUBLICAR - Title/Description from clip
         const pubTitle = document.getElementById('pub-title');
@@ -3762,10 +3770,11 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       if (btnRevSubtitles) {
         btnRevSubtitles.addEventListener('click', function () {
           const ctx = getSelectedRevContext();
-          if (ctx.clip && ctx.folder) {
-            window.__kiuPendingClip = { folderId: ctx.folder.id, clipId: ctx.clip.id || null, clipIndex: ctx.clipIdx };
-          }
-          switchView('editor-subtitulos');
+          if (!ctx.clip || !ctx.folder) return;
+          window.__kiuPendingClip = { folderId: ctx.folder.id, clipId: ctx.clip.id || null, clipIndex: ctx.clipIdx };
+          openClipInPublicaciones(ctx.folder.id, ctx.clipIdx);
+          const subSection = document.getElementById('pub-subtitle-editor-section');
+          if (subSection) subSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
       }
       if (revTitleInput) {
