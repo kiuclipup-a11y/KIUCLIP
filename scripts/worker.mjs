@@ -1,4 +1,16 @@
 // Worker local CLIP: procesa jobs de generación de clips y publicaciones en cola.
+import { readFileSync } from "node:fs";
+
+// Cargar .env.local si existe, sin sobrescribir variables ya definidas.
+try {
+  const raw = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
+  for (const line of raw.split(/\r?\n/)) {
+    const match = /^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/i.exec(line);
+    if (!match || process.env[match[1]] !== undefined) continue;
+    process.env[match[1]] = match[2].replace(/^["']|["']$/g, "");
+  }
+} catch {}
+
 const APP_URL = process.env.APP_URL || "http://localhost:3000";
 const TOKEN = process.env.WORKER_TOKEN || "";
 
