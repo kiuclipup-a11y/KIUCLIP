@@ -68,6 +68,7 @@ const nextConfig: NextConfig = {
               "img-src 'self' data: https: blob:; " +
               "media-src 'self' blob: https:; " +
               "font-src 'self' https://fonts.gstatic.com; " +
+              "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.ytimg.com https://player.twitch.tv https://*.twitch.tv; " +
               `connect-src ${connectSrc}; ` +
               "object-src 'none'; " +
               "base-uri 'self'; " +

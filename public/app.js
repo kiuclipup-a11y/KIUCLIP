@@ -437,7 +437,8 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           const twMatch = url.match(/twitch\.tv\/([a-z0-9_]{3,})(?:[/?#]|$)/i);
           if (twMatch && !/(videos|clips|directory|settings|login)/i.test(twMatch[1])) {
             if (!playing) return coverHtml();
-            return '<iframe class="w-full h-full" src="https://player.twitch.tv/?channel=' + twMatch[1].toLowerCase() + '&parent=localhost&muted=' + (audible ? 'false' : 'true') + '&autoplay=true" title="' + escHtml(srcObj.name || 'En directo') + '" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
+            const parent = encodeURIComponent(window.location.hostname || 'localhost');
+            return '<iframe class="w-full h-full" src="https://player.twitch.tv/?channel=' + twMatch[1].toLowerCase() + '&parent=' + parent + '&muted=' + (audible ? 'false' : 'true') + '&autoplay=true" title="' + escHtml(srcObj.name || 'En directo') + '" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>';
           }
         }
         return coverHtml();
