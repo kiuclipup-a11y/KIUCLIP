@@ -17,7 +17,7 @@ import {
 export type { MediaBucket };
 export { mediaUrlFromLocalPath, mimeTypeForPath, parseMediaUrl };
 
-// Acepta tanto enlaces firmados de Supabase como archivos privados del servidor propio.
+// Acepta tanto enlaces firmados de Supabase como archivos privados del servidor alquilado.
 export async function isAllowedClipFileUrl(fileUrl: string): Promise<boolean> {
   const local = parseMediaUrl(fileUrl);
   if (local) {
@@ -32,7 +32,7 @@ export async function isAllowedClipFileUrl(fileUrl: string): Promise<boolean> {
 }
 
 // "supabase" mantiene el comportamiento actual de la web publicada.
-// "local" guarda los archivos en el disco del servidor propio, por carpeta de usuario.
+// "local" guarda los archivos en el disco del servidor alquilado, por carpeta de usuario.
 export const MEDIA_BACKEND = process.env.MEDIA_STORAGE === "local" ? "local" : "supabase";
 
 export const SIGNED_URL_TTL_SECONDS = 60 * 60 * 24 * 365;
@@ -90,7 +90,7 @@ export async function getMediaUrl(
 }
 
 // Lectura interna de un clip/archivo desde el servidor: funciona tanto con
-// enlaces firmados de Supabase como con archivos locales del servidor propio.
+// enlaces firmados de Supabase como con archivos locales del servidor alquilado.
 export async function readMediaFromUrl(
   fileUrl: string
 ): Promise<{ bytes: Buffer; mimeType: string }> {
@@ -112,7 +112,7 @@ export async function readMediaFromUrl(
   };
 }
 
-// Límite de espacio por cliente según su plan (solo aplica al servidor propio).
+// Límite de espacio por cliente según su plan (solo aplica al servidor alquilado).
 export async function assertUserMediaQuota(userId: string, extraBytes: number): Promise<void> {
   if (MEDIA_BACKEND !== "local") return;
   let limitMb = Number(process.env.MEDIA_QUOTA_MB || 2048);

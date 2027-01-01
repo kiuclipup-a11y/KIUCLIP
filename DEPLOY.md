@@ -15,9 +15,9 @@
 
 Los logos, marcos, miniaturas y clips se guardan en `data/media/`, separados por carpeta de usuario. Supabase solo guarda cuentas, planes y datos de texto.
 
-## 2. Publicación para clientes (servidor propio)
+## 2. Publicación para clientes (servidor alquilado / VPS)
 
-Vercel sirve bien la web, pero **no incluye las herramientas para cortar videos** ni espacio para guardarlos. Para vender, se usa un servidor pequeño (VPS) con Docker:
+Vercel sirve bien la web, pero **no incluye las herramientas para cortar videos** ni espacio para guardarlos. Para vender, se contrata un servidor pequeño en la nube (VPS) con Docker:
 
 1. Contrata un servidor con Docker (puede ser el más básico; 40–80 GB de disco para empezar).
 2. Copia este proyecto al servidor y crea `.env.local` con las variables reales.
