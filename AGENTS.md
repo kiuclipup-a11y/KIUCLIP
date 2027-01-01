@@ -35,6 +35,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Product UI is the static shell `public/kiuclip.html` driven by large vanilla JS `public/app.js` (and other static HTML assets in `public/`). In-app UX changes usually mean editing `public/app.js`/`public/*.html`, not React components.
 - API routes live under `src/app/api/*` (auth, clips, capture-sessions, publications, social, paypal, cron, admin, me, etc.). Shared backend logic is in `src/lib/*`.
 - Supabase: browser client `src/lib/supabase.ts`; server cookie client `src/lib/supabase-server.ts`; service-role admin client `src/lib/supabase-admin.ts` (server-only, uses `SUPABASE_SERVICE_ROLE_KEY`).
+- Media storage: `src/lib/media-storage.ts` selects backend via `MEDIA_STORAGE` (`supabase` default for Vercel, `local` for the dedicated server). All clips/thumbnails/brand logos/frames go through it. Local mode stores files under `MEDIA_LOCAL_DIR` per `user_id`, enforces per-plan quota (`MEDIA_QUOTA_MB` / `MEDIA_PRO_QUOTA_MB`), and serves files privately via `src/app/api/media/[bucket]/[...path]/route.ts` (session + folder ownership check, HTTP Range support). `Dockerfile` + `docker-compose.yml` package app + worker with ffmpeg/yt-dlp installed; see `DEPLOY.md`.
 - SQL migrations are plain files in `supabase/migrations/` (ordered by timestamp filename). Apply manually in order in Supabase SQL editor; there is no repo migration command.
 
 ## Auth, plans, and request gating
