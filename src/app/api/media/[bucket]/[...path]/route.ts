@@ -24,10 +24,15 @@ export async function GET(
   if (bucket !== "branding" && bucket !== "clips") {
     return NextResponse.json({ error: "Archivo no encontrado" }, { status: 404 });
   }
-  const relPath = (segments || []).map((s) => decodeURIComponent(s)).join("/");
+  let decoded: string[];
+  try {
+    decoded = (segments || []).map((s) => decodeURIComponent(s));
+  } catch {
+    return NextResponse.json({ error: "Ruta inválida" }, { status: 400 });
+  }
+  const relPath = decoded.join("/");
   // Cada cliente solo puede leer archivos dentro de su propia carpeta.
-  const firstSegment = (segments || [])[0];
-  if (!firstSegment || decodeURIComponent(firstSegment) !== user.id) {
+  if (!decoded[0] || decoded[0] !== user.id) {
     return NextResponse.json({ error: "No autorizado" }, { status: 403 });
   }
 

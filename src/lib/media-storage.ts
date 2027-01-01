@@ -10,11 +10,26 @@ import {
   mediaUrlFromLocalPath,
   mimeTypeForPath,
   parseMediaUrl,
+  safeLocalPath,
   type MediaBucket,
 } from "./media-paths";
 
 export type { MediaBucket };
 export { mediaUrlFromLocalPath, mimeTypeForPath, parseMediaUrl };
+
+// Acepta tanto enlaces firmados de Supabase como archivos privados del servidor propio.
+export async function isAllowedClipFileUrl(fileUrl: string): Promise<boolean> {
+  const local = parseMediaUrl(fileUrl);
+  if (local) {
+    try {
+      safeLocalPath(local.bucket, local.path);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return isSafeUrl(fileUrl);
+}
 
 // "supabase" mantiene el comportamiento actual de la web publicada.
 // "local" guarda los archivos en el disco del servidor propio, por carpeta de usuario.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { parseClipInput } from "@/app/api/clips/route";
-import { isSafeUrl } from "@/lib/url-safety";
+import { isAllowedClipFileUrl } from "@/lib/media-storage";
 
 export async function POST(
   request: Request,
@@ -33,7 +33,7 @@ export async function POST(
     if ("error" in p) {
       return NextResponse.json({ error: p.error }, { status: 400 });
     }
-    if (!(await isSafeUrl(p.fileUrl))) {
+    if (!(await isAllowedClipFileUrl(p.fileUrl))) {
       return NextResponse.json(
         { error: `La URL del clip ${i + 1} no es segura` },
         { status: 400 }

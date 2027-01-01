@@ -65,6 +65,11 @@
       };
 
       function switchView(viewId) {
+        if (viewId !== 'clips') {
+          document.querySelectorAll('#clips-grid .clip-video').forEach(function (v) { v.pause(); });
+          document.querySelectorAll('#clips-grid .clip-play-icon').forEach(function (ic) { ic.textContent = 'play_circle'; });
+          clipFolders.forEach(function (f) { f.clips.forEach(function (c) { c.playing = false; }); });
+        }
         var appMain = document.querySelector('main');
         var appSlot = document.getElementById('app-views-slot');
         var isPub = viewId === 'publicaciones';
@@ -287,6 +292,7 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       const liveOutputQuality = document.getElementById('live-output-quality');
 
        let activePlan = new URLSearchParams(window.location.search).get('plan') === 'kiu_pro' ? 'kiu_pro' : 'kiu';
+      const clipFolders = [];
       let selectedPlayerIdx = 0;
       let liveAudioTimer = null;
       const playerSlots = Array.from({ length: 6 }, function () {
@@ -1241,7 +1247,6 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
       const clipsSelectedCount = document.getElementById('clips-selected-count');
       const clipsPublishSelected = document.getElementById('clips-publish-selected');
       const selectedClipIds = new Set();
-      const clipFolders = [];
 
       function syncClipSelectionUi() {
         const visibleFolder = clipFolders.find(function (f) { return f.id === (clipsFolderSelect ? clipsFolderSelect.value : ''); }) || null;
@@ -1282,13 +1287,15 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
 
       function ensureClipFolder(folderId, folderName) {
         let folder = clipFolders.find(function (f) { return f.id === folderId; });
+        let created = false;
         if (!folder) {
           folder = { id: folderId, name: folderName, clips: [], calActive: false, calSchedule: [] };
           clipFolders.push(folder);
+          created = true;
         } else if (folderName) {
           folder.name = folderName;
         }
-        syncClipsFolderSelect(folderId);
+        if (created) syncClipsFolderSelect(folderId);
         renderClipsView();
         return folder;
       }
@@ -1572,6 +1579,17 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
           if (!res.ok) return;
           const data = await res.json().catch(function () { return {}; });
           const clips = (data.clips || []).filter(function (c) { return c.status !== 'failed' && c.review_status !== 'discarded'; });
+          // La lista del servidor es la fuente de verdad: quita clips borrados o descartados.
+          const playingById = new Map();
+          clipFolders.forEach(function (f) {
+            f.clips.forEach(function (c) { playingById.set(String(c.id), !!c.playing); });
+            f.clips = [];
+          });
+          const validIds = new Set();
+          clips.forEach(function (c) { validIds.add(String(c.id)); });
+          Array.from(selectedClipIds).forEach(function (id) {
+            if (!validIds.has(id)) selectedClipIds.delete(id);
+          });
           clips.forEach(function (c) {
             const srcName = (c.source && c.source.name) || 'Fuente';
             const folder = ensureClipFolder(c.source_id, srcName);
@@ -1590,16 +1608,9 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
               reviewStatus: c.review_status || 'pending',
               cues: Array.isArray(c.subtitle_cues) ? c.subtitle_cues : [],
               subtitlesBurnedAt: c.subtitles_burned_at || null,
-              playing: false,
+              playing: playingById.get(String(c.id)) || false,
             };
-            const existing = folder.clips.find(function (x) { return x.id === c.id; });
-            if (existing) {
-              const keepPlaying = existing.playing;
-              Object.assign(existing, mapped);
-              existing.playing = keepPlaying;
-            } else {
-              folder.clips.push(mapped);
-            }
+            folder.clips.push(mapped);
             void ensureAutoSubtitles(mapped, false).catch(function (error) {
               console.warn('No se pudieron preparar subtítulos automáticos:', error);
               const status = document.getElementById('pub-sub-save-status');
@@ -1630,7 +1641,12 @@ if (viewId === 'clips' && typeof loadAllClips === 'function') {
             if (clipsSelectAll.checked) selectedClipIds.add(id);
             else selectedClipIds.delete(id);
           });
-          renderClipsView();
+          if (clipsGrid) {
+            clipsGrid.querySelectorAll('.clip-select-checkbox').forEach(function (checkbox) {
+              checkbox.checked = selectedClipIds.has(String(checkbox.dataset.clipId || ''));
+            });
+          }
+          syncClipSelectionUi();
         });
       }
       if (clipsPublishSelected) {

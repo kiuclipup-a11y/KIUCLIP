@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
-import { isSafeUrl } from "@/lib/url-safety";
+import { isAllowedClipFileUrl, parseMediaUrl } from "@/lib/media-storage";
 
 interface ClipInput {
   title: string;
@@ -17,10 +17,12 @@ export function parseClipInput(raw: unknown, index: number): ClipInput | { error
   const body = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const fileUrl = typeof body.fileUrl === "string" ? body.fileUrl.trim() : "";
   if (!fileUrl) return { error: `El clip ${index + 1} no tiene archivo (fileUrl)` };
-  try {
-    new URL(fileUrl);
-  } catch {
-    return { error: `La URL del clip ${index + 1} no es válida` };
+  if (!parseMediaUrl(fileUrl)) {
+    try {
+      new URL(fileUrl);
+    } catch {
+      return { error: `La URL del clip ${index + 1} no es válida` };
+    }
   }
 
   const num = (v: unknown) => {
@@ -103,7 +105,7 @@ export async function POST(request: Request) {
   if ("error" in parsed) {
     return NextResponse.json({ error: parsed.error }, { status: 400 });
   }
-  if (!(await isSafeUrl(parsed.fileUrl))) {
+  if (!(await isAllowedClipFileUrl(parsed.fileUrl))) {
     return NextResponse.json({ error: "La URL del archivo no es segura" }, { status: 400 });
   }
 
