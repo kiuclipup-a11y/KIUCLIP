@@ -249,8 +249,8 @@ declare
   v_billing text;
   v_account uuid;
 begin
-  v_plan := coalesce(new.raw_user_meta_data->>'plan', 'pro');
-  if v_plan not in ('pro', 'estudio') then v_plan := 'pro'; end if;
+  v_plan := coalesce(new.raw_user_meta_data->>'plan', 'kiu');
+  if v_plan not in ('kiu', 'kiu_pro') then v_plan := 'kiu'; end if;
   v_billing := coalesce(new.raw_user_meta_data->>'billing', 'monthly');
   if v_billing not in ('monthly', 'annual') then v_billing := 'monthly'; end if;
 
@@ -303,8 +303,8 @@ insert into public.memberships (
 select
   u.id,
   a.id,
-  case when coalesce(u.raw_app_meta_data->>'plan', u.raw_user_meta_data->>'plan') in ('pro', 'estudio')
-       then coalesce(u.raw_app_meta_data->>'plan', u.raw_user_meta_data->>'plan') else 'pro' end,
+  case when coalesce(u.raw_app_meta_data->>'plan', u.raw_user_meta_data->>'plan') in ('kiu', 'kiu_pro')
+       then coalesce(u.raw_app_meta_data->>'plan', u.raw_user_meta_data->>'plan') else 'kiu' end,
   case when coalesce(u.raw_app_meta_data->>'billing', u.raw_user_meta_data->>'billing') in ('monthly', 'annual')
        then coalesce(u.raw_app_meta_data->>'billing', u.raw_user_meta_data->>'billing') else 'monthly' end,
   case when u.raw_app_meta_data->>'status' = 'active' then 'active' else 'trial' end,
